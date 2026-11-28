@@ -145,4 +145,13 @@ if ! diff -r "$STAGE/$NAME" "$check/$NAME" >/dev/null 2>&1; then
 fi
 rm -rf "$check"
 echo "verified: $(basename "$OUT") unpacks byte for byte"
+
+# Aminet wants the readme beside the archive, under the same name, and
+# a name without the version: the copies for the upload.
+CH="$ROOT/build/channels/aminet-sdk"
+rm -rf "$CH"
+mkdir -p "$CH"
+cp "$OUT" "$CH/edgesnap-sdk.lha"
+cp "$SDK/$NAME.readme" "$CH/edgesnap-sdk.readme"
+echo "aminet-sdk: build/channels/aminet-sdk/edgesnap-sdk.lha + .readme (dev/misc)"
 ls -l "$OUT"
