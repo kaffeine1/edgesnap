@@ -71,13 +71,16 @@ for pair in os4:os4 morphos:mos aros-x86_64:aros64 aros-aarch64:aarch64 aros-i38
 done
 cp "$ROOT/LICENSE" "$SDK/LICENSE"
 
+# Aminet: Short at most 40 characters, and only its own architecture
+# tokens (no x86_64-aros or aarch64-aros: the AROS builds are named in
+# the text, as the EdgeSnap packages do).
 cat > "$SDK/$NAME.readme" <<EOF
-Short:        Headers, autodocs and an example for edgesnap.library
+Short:        SDK of the window snapping library
 Author:       michele.dipace@kaffeine.net (Michele Dipace)
 Uploader:     michele.dipace@kaffeine.net (Michele Dipace)
 Type:         dev/misc
 Version:      $LIBVER
-Architecture: ppc-amigaos >= 4.0.0; ppc-morphos; x86_64-aros; aarch64-aros; i386-aros
+Architecture: ppc-amigaos >= 4.0.0; ppc-morphos; i386-aros
 License:      MIT
 
 edgesnap.library is what EdgeSnap does, window snapping in the style of
