@@ -125,7 +125,7 @@ Short:        Tile windows by dragging them to an edge
 Author:       michele.dipace@kaffeine.net (Michele Dipace)
 Uploader:     michele.dipace@kaffeine.net (Michele Dipace)
 Type:         util/cdity
-Version:      0.54 (beta)
+Version:      0.55 (beta)
 Architecture: ppc-amigaos >= 4.0.0; ppc-morphos; x86_64-aros; aarch64-aros; i386-aros
 License:      MIT
 
@@ -162,13 +162,22 @@ Installer cannot copy files, Install does the work itself after one
 question. Updating is installing again: no reboot needed, except that
 on the Raspberry Pi a new library takes over at the next boot.
 
-On a screen 768 pixels high, the preferences window could run past
-the bottom edge, with Save, Use and Cancel out of reach (seen on a
-Pi-Top with piAROS at 1366x768). Docks, Margins and the system's
-"Windows can move off-screen" now have a page of their own, Screen,
-beside Snapping and Hotkeys, and the window is between a quarter and
-a third shorter on every system. Snapping itself works as in 0.53,
-and edgesnap.library stays 2.27.
+On MorphOS, Expose (Amiga-Tab) showed EdgeSnap with the default tool
+icon: it shows each program with the icon of its file, and the
+commodity in C: had none. The installer now puts it there. On MorphOS
+and AROS the preferences window shows EdgeSnap's icon when iconified,
+and on a screen under 720 lines (640x480, 800x600) its pages scroll
+and the window fits the screen. On AmigaOS 4 the note under "Show the
+preview frame" now follows the GUI settings while the window is open.
+Snapping works as in 0.54, and edgesnap.library stays 2.27.
+
+For programmers there is now an SDK, in an archive of its own:
+headers, autodocs, the .fd and a small example client for the three
+systems.
+
+Since 0.54, Docks, Margins and the system's "Windows can move
+off-screen" have a page of their own in the preferences, Screen, so
+the window fits a screen 768 pixels high.
 
 Since 0.53, on AmigaOS 4 without compositing and with windows dragged
 with their contents, EdgeSnap shows no preview frame, and the window

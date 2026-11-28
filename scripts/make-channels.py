@@ -116,13 +116,26 @@ SHORT = "Tile windows by dragging them to an edge"
 
 BODY = [
     ("WHAT IS NEW IN %s" % VERSION, """
-On a screen 768 pixels high, the preferences window could run past the
-bottom edge, with Save, Use and Cancel out of reach: a user saw it on
-a Pi-Top with piAROS at 1366x768. Docks, Margins and the system's
-"Windows can move off-screen" now have a page of their own, Screen,
-beside Snapping and Hotkeys, and the window is between a quarter and a
-third shorter on every system. Nothing else changes: snapping works as
-in 0.53, and edgesnap.library stays 2.27.
+On MorphOS, Expose (Amiga-Tab) showed EdgeSnap with the default tool
+icon: it shows each running program with the icon of its file, and the
+commodity in C: had none. The installer now puts the commodity's icon
+beside it; if you have 0.54, installing 0.55 is enough.
+
+On MorphOS and AROS the preferences window shows EdgeSnap's icon when
+it is iconified, and on a screen under 720 lines (640x480, 800x600, a
+PAL 576) its pages scroll and the window fits the screen, Save, Use
+and Cancel included. On AmigaOS 4 the note under "Show the preview
+frame" now follows the GUI settings while the window is open, instead
+of being read only as it opens. Snapping works as in 0.54, and
+edgesnap.library stays 2.27.
+
+For programmers, edgesnap.library now has an SDK, in an archive of its
+own on Aminet (dev/misc): the headers, autodocs, the .fd and a small
+layout client for the three systems as an example.
+
+Since 0.54, Docks, Margins and the system's "Windows can move
+off-screen" have a page of their own in the preferences, Screen, so the
+window fits a screen 768 pixels high.
 
 Since 0.53, on AmigaOS 4 without compositing and with windows dragged
 with their contents, EdgeSnap shows no preview frame, and the window
@@ -174,12 +187,10 @@ It installs as a commodity that starts with the system, so the behaviour
 is simply there. Nobody has to launch anything.
 """),
     ("THIS IS A BETA", """
-Version %s is still a beta. I tested the new preferences window on a
-Raspberry Pi 400 with AROS, and under emulation on piAROS 0.4.2, where
-the old window was cut off at 1024x768, on AmigaOS 4.1 Final Edition
-Update 3, MorphOS 3.21, AROS One 1.3 x86_64 and AROS One x86. The
-snapping itself is the 0.53 code, tested then on a Sam460ex, a
-PowerMac G5 with MorphOS 3.20 and AROS One 1.3.
+Version %s is still a beta. I tried the changes on a PowerMac G5 with
+MorphOS 3.21, and under emulation on AmigaOS 4.1 Final Edition Update 3
+and AROS One 1.3 x86_64. The snapping itself is the 0.53 code, tested
+then on a Sam460ex, a PowerMac G5 with MorphOS 3.20 and AROS One 1.3.
 
 The interface below 1.0 is not frozen. If EdgeSnap covers your dock,
 misses your seam or draws something odd, please include the system,
@@ -620,12 +631,12 @@ screen edge or corner and it glides into that half or quarter of the
 screen. Two windows side by side share a seam that can be dragged to
 re-balance them. It installs as a commodity that starts with the system.
 MIT licence."""
-MORPHOS_STORAGE_NEW = ("New in %s: the preferences window has a third "
-                       "page, Screen, for docks, margins and MorphOS's own "
-                       "\"Windows can move off-screen\", so it is about a "
-                       "quarter shorter (838 to 630 pixels at 1920x1080 "
-                       "under emulation) and fits smaller screens. "
-                       "Snapping works as in 0.52 (library %s)."
+MORPHOS_STORAGE_NEW = ("New in %s: Expose (Amiga-Tab) shows EdgeSnap with "
+                       "its own icon, which the installer now puts beside "
+                       "the commodity in C:; the preferences window shows "
+                       "its icon when iconified, and on a screen under 720 "
+                       "lines its pages scroll and it fits the screen. "
+                       "Snapping works as in 0.54 (library %s)."
                        % (VERSION, LIBRARY_VERSION))
 
 
@@ -652,7 +663,7 @@ def morphos_storage_form():
         "             (%d byte, md5 %s)" % (len(data),
                                             hashlib.md5(data).hexdigest()),
         "Readme:      build/channels/morphos-storage/edgesnap.readme",
-        "Screenshot:  facoltativo, docs/screenshots/prefs-morphos.jpg",
+        "Screenshot:  facoltativo, docs/screenshots/prefs-morphos.png",
         "",
         "Descrizione (corta):",
     ] + MORPHOS_STORAGE_SHORT.split("\n") + [

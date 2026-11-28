@@ -91,14 +91,14 @@ explains the rest.
 
 ## Status
 
-**0.54 (2026-11-17)** is the current release, with `edgesnap.library`
-2.27. It is a beta, complete in what it does. The preferences window
-gets a third page, Screen, for docks, margins and the system's
-off-screen setting, so it fits a screen 768 pixels high: before, Save,
-Use and Cancel could end up below the edge. I tested the new window on
-a Raspberry Pi 400 with AROS and under emulation on piAROS 0.4.2,
-AmigaOS 4.1, MorphOS 3.21, AROS One 1.3 x86_64 and AROS One x86.
-Snapping works as in 0.53.
+**0.55 (2026-11-28)** is the current release, with `edgesnap.library`
+2.27. It is a beta, complete in what it does. On MorphOS the installer
+puts the commodity's icon beside it in `C:`, so Expose (Amiga-Tab)
+shows EdgeSnap with its own icon instead of the default tool one. On
+MorphOS and AROS the preferences window shows its icon when iconified,
+and on a screen under 720 lines its pages scroll and the window fits;
+on AmigaOS 4 the note under "Show the preview frame" follows the GUI
+settings while the window is open. Snapping works as in 0.54.
 What each release changed is on the
 [Releases](https://github.com/kaffeine1/edgesnap/releases) page.
 
@@ -120,8 +120,15 @@ header is [include/edgesnap.h](include/edgesnap.h); every call says
 from which revision it exists. Until 1.0 the interface is not frozen:
 calls are only appended, but names and arguments may still change.
 
+The SDK is an archive of its own, `EdgeSnap-SDK-<library version>.lha`,
+made by [scripts/make-sdk.sh](scripts/make-sdk.sh): the headers, the
+interface, inline and proto headers of each system, the `.fd`, the
+autodoc ([docs/autodocs/edgesnap.doc](docs/autodocs/edgesnap.doc)) and
+[examples/sidebyside.c](examples/sidebyside.c), a small layout client
+in one source for the three systems, built for each of them.
+
 `esnaptest` ([tools/esnaptest.c](tools/esnaptest.c)), in each system's
-drawer of the package, is a small client that drives the whole API.
+drawer of the package, is a test client that drives the whole API.
 [docs/DESIGN.md](docs/DESIGN.md) is the design: why a commodity and a
 library, the input-handler rule, what each system taught me, and the
 road to 1.0.

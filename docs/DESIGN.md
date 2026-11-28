@@ -1363,6 +1363,30 @@ to 547 pixels, in QEMU with piAROS from 768 to 619, on AmigaOS 4 from
 page. MUI remembers a window's size by its id, so a MorphOS window
 opened before at the old size keeps it until it is made smaller.
 
+**0.55, the icon Expose shows and the short screen (2026-11-28).** A
+MorphOS user saw EdgeSnap in Expose (Amiga-Tab) with the default tool
+icon. Expose 1.13 lists every running program, each with the icon of
+its own file, and keeps what it learnt in `ENV:sys/ExposeDB.json`
+(EdgeSnap is `APP:EdgeSnap` there; a MUI program goes by its base name). The
+preferences, MUI and without `MUIA_Application_DiskObject`, showed
+their icon all the same, from `SYS:Prefs/EdgeSnap.info`; the
+commodity in `C:` had none beside it. With `mos/EdgeSnap.info` copied
+to `C:EdgeSnap.info` by hand Expose showed it at once, nothing
+restarted, and the installer now copies it on MorphOS as on AROS.
+Started from the Shell the commodity reads no tooltypes, so the icon
+changes nothing else. The preferences hand MUI their own icon too, for
+iconification, found under the name they were started by.
+
+On a screen under 720 lines the MUI window (547 to 630 pixels) cannot
+fit, and there every page sits in a Scrollgroup and the window asks
+for 90% of the screen's height, without its id on MorphOS, since a
+size remembered on a taller screen won over that. On AmigaOS 4 the
+same through `virtual.gadget` gave a window of 272x177 until it was
+sized from `LayoutLimits()`, and then a click on a tab no longer
+changed the page, handed to `page.gadget` directly or inside a layout;
+the ReAction window stays as it was, 569 pixels, which an 800x600
+screen still holds.
+
 ### 2.5 - what a tiling client asked for first
 
 The first client beyond the commodity announced itself on 2026-09-04: a
