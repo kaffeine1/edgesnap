@@ -96,4 +96,18 @@ void es_panel_end(ESInsets *out, int margin_px);
 void es_panel_insets(const ESRect *screen, const ESRect *boxes, int count,
                      int margin_px, ESInsets *out);
 
+/*
+ * Is task_name a system notification server, whose windows are never
+ * docks? A notification looks like a short dock: a borderless strip
+ * against the top edge, in a corner, a fifth of the screen long. On
+ * MorphOS a MagicBeacon notification (the end of a Wayfarer download,
+ * an Accord message) was taken for a dock along the top while it was
+ * on screen, and a window snapped meanwhile landed under it (field
+ * report, 2026-11-28). Its flags differ from a real Ambient panel's
+ * only in WFLG_ACTIVATE; the task that owns it says what it is. The
+ * platform glue passes the name of the task behind the window's
+ * UserPort, or NULL.
+ */
+int es_panel_owner_is_notifier(const char *task_name);
+
 #endif /* EDGESNAP_PANELS_H */

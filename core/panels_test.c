@@ -295,6 +295,22 @@ static void test_edge_name_and_depth_match_the_insets(void)
     CHECK(es_panel_edge_name(ES_PEDGE_NONE)[0] == 'n');
 }
 
+/* A MagicBeacon notification has the shape of a short top dock: the
+ * geometry says dock, the owner says otherwise (MorphOS, 2026-11-28). */
+static void test_notifications_are_not_docks(void)
+{
+    ESRect scr = rect(0, 0, 1920, 1080);
+    ESRect note = rect(1571, 24, 349, 83);
+
+    CHECK(es_panel_classify(&scr, &note) == ES_PEDGE_TOP);
+    CHECK(es_panel_owner_is_notifier("MagicBeacon"));
+    CHECK(!es_panel_owner_is_notifier("Workbench"));
+    CHECK(!es_panel_owner_is_notifier("MagicBeaconPrefs"));
+    CHECK(!es_panel_owner_is_notifier("Magic"));
+    CHECK(!es_panel_owner_is_notifier(""));
+    CHECK(!es_panel_owner_is_notifier(0));
+}
+
 int main(void)
 {
     test_bottom_dock();
@@ -312,6 +328,7 @@ int main(void)
     test_many_panels_no_limit();
     test_panels_may_exceed_the_screen();
     test_edge_name_and_depth_match_the_insets();
+    test_notifications_are_not_docks();
 
     if (g_failures == 0) {
         printf("panels_test: all tests passed\n");

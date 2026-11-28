@@ -147,3 +147,31 @@ void es_panel_insets(const ESRect *scr, const ESRect *boxes, int count,
     }
     es_panel_end(out, margin_px);
 }
+
+/* The notification servers by the name of their task, exactly. */
+static const char *const es_notifiers[] = {
+    "MagicBeacon",      /* MorphOS */
+    0
+};
+
+int es_panel_owner_is_notifier(const char *task_name)
+{
+    int i;
+
+    if (task_name == 0) {
+        return 0;
+    }
+    for (i = 0; es_notifiers[i] != 0; i++) {
+        const char *a = task_name;
+        const char *b = es_notifiers[i];
+
+        while (*a != '\0' && *a == *b) {
+            a++;
+            b++;
+        }
+        if (*a == '\0' && *b == '\0') {
+            return 1;
+        }
+    }
+    return 0;
+}

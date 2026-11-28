@@ -3145,6 +3145,13 @@ static void spike_dump_windows(void)
             } else if ((w->Flags & (WFLG_DRAGBAR | WFLG_SIZEGADGET)) != 0) {
                 /* the library's own filter: backdrop panels count */
                 it->skipped = 2;
+            } else if (w->UserPort != NULL &&
+                       w->UserPort->mp_SigTask != NULL &&
+                       es_panel_owner_is_notifier((const char *)
+                           ((struct Task *)w->UserPort->mp_SigTask)
+                               ->tc_Node.ln_Name)) {
+                /* the library's too: a notification is never a dock */
+                it->skipped = 3;
             } else {
                 it->skipped = 0;
             }
@@ -3196,6 +3203,8 @@ static void spike_dump_windows(void)
             verdict = "ours";
         } else if (it->skipped == 2) {
             verdict = "skip:flags";
+        } else if (it->skipped == 3) {
+            verdict = "skip:notify";
         } else {
             verdict = es_panel_edge_name(es_panel_classify(&scrrect,
                                                            &it->box));

@@ -377,6 +377,26 @@ void esb_ignore_windows(struct Window **wins, int count)
 }
 
 /*
+ * Under LockIBase only: is w a window of a notification server, which
+ * is never a dock however it is shaped (core/panels.h)? Its task is the
+ * one behind its UserPort; a window without IDCMP has none, and is
+ * judged by its shape as before.
+ */
+static int esb_is_notification(struct Window *w)
+{
+    struct Task *t;
+
+    if (w->UserPort == NULL) {
+        return 0;
+    }
+    t = (struct Task *)w->UserPort->mp_SigTask;
+    if (t == NULL) {
+        return 0;
+    }
+    return es_panel_owner_is_notifier((const char *)t->tc_Node.ln_Name);
+}
+
+/*
  * The usable rect for one set of insets. Returns 0 when the insets ate
  * the screen, which is the caller's cue to trust them less.
  */
@@ -428,6 +448,11 @@ static void esb_usable_area_locked(struct Screen *scr, struct Window *skip,
          * (field case, 2026-10-08), and the desktop windows that are
          * backdrop cover the whole screen, which the geometry refuses. */
         if ((w->Flags & (WFLG_DRAGBAR | WFLG_SIZEGADGET)) != 0) {
+            continue;
+        }
+        /* A notification is on screen for a few seconds and is not a
+         * dock, though it can look like a short one. */
+        if (esb_is_notification(w)) {
             continue;
         }
         box.x = w->LeftEdge;
@@ -2943,7 +2968,8 @@ static int esb_looks_like_panel(struct Screen *scr, struct Window *w)
 {
     ESRect scrrect, box;
 
-    if ((w->Flags & (WFLG_DRAGBAR | WFLG_SIZEGADGET)) != 0) {
+    if ((w->Flags & (WFLG_DRAGBAR | WFLG_SIZEGADGET)) != 0 ||
+        esb_is_notification(w)) {
         return 0;
     }
     scrrect.x = 0;
