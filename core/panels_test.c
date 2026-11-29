@@ -304,6 +304,8 @@ static void test_notifications_are_not_docks(void)
 
     CHECK(es_panel_classify(&scr, &note) == ES_PEDGE_TOP);
     CHECK(es_panel_owner_is_notifier("MagicBeacon"));
+    CHECK(es_panel_owner_is_notifier("RinghioServer"));
+    CHECK(!es_panel_owner_is_notifier("Ringhio"));
     CHECK(!es_panel_owner_is_notifier("Workbench"));
     CHECK(!es_panel_owner_is_notifier("MagicBeaconPrefs"));
     CHECK(!es_panel_owner_is_notifier("Magic"));

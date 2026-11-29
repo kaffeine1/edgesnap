@@ -151,6 +151,8 @@ void es_panel_insets(const ESRect *scr, const ESRect *boxes, int count,
 /* The notification servers by the name of their task, exactly. */
 static const char *const es_notifiers[] = {
     "MagicBeacon",      /* MorphOS */
+    "RinghioServer",    /* AmigaOS 4: SYS:System/RinghioServer, started
+                         * by Workbench (task name seen on 4.1 FE U3) */
     0
 };
 
