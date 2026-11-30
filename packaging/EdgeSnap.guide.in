@@ -63,6 +63,15 @@ What it puts where:
   @{b}SYS:Prefs/EdgeSnap@{ub}      the settings window
   the manual, where you say
 
+On AmigaOS 4 the commodity goes to
+@{b}SYS:Utilities/Commodities/EdgeSnap@{ub} with its icon, beside the
+system's own commodities, and the installer asks how it starts: with
+the line in S:User-Startup, or from Workbench's start list, which
+SYS:Prefs/WBStartup edits (AmigaOS 4 has no WBStartup drawer). For
+the start list the installer opens that editor at the end, and you
+drag the EdgeSnap icon into it. A copy left in C: by an older version
+is removed.
+
 On AROS the commodity goes to @{b}SYS:WBStartup/EdgeSnap@{ub} with its
 icon instead, and Wanderer starts it at every boot: a Run line in
 S:User-Startup would open a console window for it there and keep it
@@ -87,9 +96,11 @@ settings are left alone: the commented template is only offered when
 ENVARC:EdgeSnap.prefs does not exist yet, and a file already there is
 never touched.
 
-To remove it: delete the two files above and the line between
-@{b};BEGIN EdgeSnap@{ub} and @{b};END EdgeSnap@{ub} in S:User-Startup.
-On AROS delete the library and the two files in SYS:WBStartup.
+To remove it: delete the library, the commodity and its icon, and
+the lines between @{b};BEGIN EdgeSnap@{ub} and @{b};END EdgeSnap@{ub}
+in S:User-Startup; on AmigaOS 4 take it out of SYS:Prefs/WBStartup if
+it is there. On AROS delete the library and the two files in
+SYS:WBStartup.
 
 @endnode
 

@@ -79,9 +79,12 @@ each AROS processor.
 
 Unpack it and double-click Install. The installer recognises the
 system and asks before doing anything. It puts the library in `LIBS:`
-and the preferences in `SYS:Prefs`. On AmigaOS 4 and MorphOS the
-commodity goes to `C:` with one line in `S:User-Startup`; on AROS it
-goes to `SYS:WBStartup` with its icon. On AROS for the Raspberry Pi
+and the preferences in `SYS:Prefs`. On MorphOS the commodity goes to
+`C:` with one line in `S:User-Startup`. On AmigaOS 4 it goes to
+`SYS:Utilities/Commodities`, and the installer asks whether it starts
+from `S:User-Startup` or from Workbench's start list
+(`SYS:Prefs/WBStartup`). On AROS it goes to `SYS:WBStartup` with its
+icon. On AROS for the Raspberry Pi
 and on 32-bit AROS, whose Installer copies nothing, Install does the
 work itself.
 

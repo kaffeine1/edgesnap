@@ -196,6 +196,24 @@
           (set #startup-line "C:Run >NIL: <NIL: SYS:WBStartup/EdgeSnap"))
     ))
 
+; AmigaOS 4: SYS:Utilities/Commodities with its icon, beside the
+; system's own commodities. AmigaOS 4 has no WBStartup drawer: what
+; Workbench starts is the list in ENVARC:Sys/wbstartup.prefs, which its
+; editor, SYS:Prefs/WBStartup, writes when a program is dragged into it
+; (an AmigaOS 4 user, confirmed on 4.1 FE Update 3, 2026-11-29). The
+; list is binary and the editor's own, so the Installer does not write
+; it: it asks whether EdgeSnap starts from S:User-Startup, as before,
+; or from that list, and in that case opens the editor at the end for
+; the user to drag EdgeSnap in.
+(if (= #system 0)
+    (
+      (set #cmd-dest "SYS:Utilities/Commodities")
+      (set #cmd-path "SYS:Utilities/Commodities/EdgeSnap")
+      (set #startup-line "Run >NIL: SYS:Utilities/Commodities/EdgeSnap")
+    ))
+(set #cmd-prompt (cat "Installing the EdgeSnap commodity into " #cmd-dest
+                      " ..."))
+
 ; Each AROS processor has its own archive: the one for the other
 ; processor carries no files for the system chosen here.
 (if (not (exists #libsrc))
@@ -240,23 +258,25 @@
 
 (protect #cmd-path "+rwed")
 ; The icon beside it, as a plain file (see the preferences for why not
-; (infos)). On AROS it is what makes Wanderer start it from WBStartup.
-; On MorphOS it is for Expose: its Amiga-Tab row shows every running
+; (infos)). On AROS, in SYS:WBStartup, it is what makes Wanderer start
+; it; on AmigaOS 4 it is what is dragged into Workbench's start list,
+; and what the Workbench shows in SYS:Utilities/Commodities. On
+; MorphOS it is for Expose: its Amiga-Tab row shows every running
 ; program with the icon of the program's own file, and with none in C:
 ; EdgeSnap stood there as the default tool icon (MorphOS 3.21, Expose
-; 1.13, 2026-11-28). Started from the Shell, EdgeSnap reads no
-; tooltypes, so the icon changes nothing else. AmigaOS 4 has no such
-; row, and C: gets no icon there.
-(if (or (= #aros 1) (= #system 1))
-    (if (exists (cat #cmdsrc ".info"))
-        (
-          (if (exists (cat #cmd-path ".info"))
-              (protect (cat #cmd-path ".info") "+rwed"))
-          (copyfiles
-            (source (cat #cmdsrc ".info"))
-            (dest #cmd-dest))
-          (protect (cat #cmd-path ".info") "+rwed")
-        )))
+; 1.13, 2026-11-28).
+; Started from the Shell, EdgeSnap reads no tooltypes, and started by
+; Workbench it reads them but they are all commented out, so the icon
+; changes nothing else.
+(if (exists (cat #cmdsrc ".info"))
+    (
+      (if (exists (cat #cmd-path ".info"))
+          (protect (cat #cmd-path ".info") "+rwed"))
+      (copyfiles
+        (source (cat #cmdsrc ".info"))
+        (dest #cmd-dest))
+      (protect (cat #cmd-path ".info") "+rwed")
+    ))
 
 (complete 60)
 
@@ -335,11 +355,53 @@
 ; drawer (a FIXME in its own source says as much), and on a Raspberry Pi
 ; 400 that would have taken BebboSSH's start out of the boot. Its page
 ; for the question also stopped answering in the aarch64 VM (2026-10-10).
-(if (= #aros 0)
+(if (= #system 1)
     (startup #app
       (prompt #startup-prompt)
       (help #startup-help)
       (command (cat #startup-line "\n"))))
+
+; AmigaOS 4: how it starts. With a line in S:User-Startup it simply
+; does, from the next boot; through Workbench's start list the user
+; drags it in once, in the editor opened at the end. Either way the
+; block this Installer keeps between its markers in S:User-Startup is
+; rewritten, so a Run line left by an older version (C:EdgeSnap, up to
+; 0.55) goes; nothing else in the file is touched.
+(set #os4-wblist 0)
+(if (= #system 0)
+    (
+      (set #os4-wblist
+        (askchoice
+          (prompt (cat "How should EdgeSnap start with the system?"))
+          (help (cat "With a line in S:User-Startup it starts at every "
+                     "boot with nothing more to do: this is what earlier "
+                     "versions did.\n\nWith Workbench's start list it is "
+                     "managed like the other programs that Workbench "
+                     "starts: the Installer opens SYS:Prefs/WBStartup at "
+                     "the end, and you drag the EdgeSnap icon from "
+                     "SYS:Utilities/Commodities into it.\n\n"))
+          (choices "A line in S:User-Startup"
+                   "Workbench's start list (SYS:Prefs/WBStartup)")
+          (default 0)))
+      (startup #app
+        (prompt #startup-prompt)
+        (help #startup-help)
+        (command (if (= #os4-wblist 1)
+                     "; EdgeSnap starts from Workbench's start list\n"
+                     (cat #startup-line "\n"))))
+    ))
+
+; Up to 0.55 the commodity was in C:. A copy left there is deleted: it
+; would be a second EdgeSnap, and the one that started first would keep
+; the other from running. The copy still in memory is stopped below.
+(set #moved-from-c 0)
+(if (= #system 0)
+    (if (exists "C:EdgeSnap")
+        (
+          (protect "C:EdgeSnap" "+rwed")
+          (delete "C:EdgeSnap" (optional "force"))
+          (set #moved-from-c 1)
+        )))
 
 (complete 90)
 
@@ -465,8 +527,9 @@
 ; flushes on x86_64 only.)
 (if (= #aros 0)
     (
-      (if (= #update 1)
+      (if (or (= #update 1) (= #moved-from-c 1))
           (
+            ; QUIT reaches the running copy whichever file it came from
             (run (cat #cmd-path " QUIT"))
             (run #wait-cmd)
           ))
@@ -475,7 +538,7 @@
 
 (complete 100)
 
-(if (= #aros 0)
+(if (and (= #aros 0) (= @pretend 0))
     (if (askbool
           (prompt (cat "EdgeSnap is installed.\n\nStart it now, so that "
                        "snapping works right away?"))
@@ -486,6 +549,19 @@
           (default 1))
         (run #startup-line))
     (makedir "T:EdgeSnapInstalled"))
+
+; Workbench's start list chosen on AmigaOS 4: open its editor, which
+; adds a program dragged into it. Run, so the Installer can finish.
+(if (and (= #os4-wblist 1) (= @pretend 0))
+    (
+      (message (cat "Now SYS:Prefs/WBStartup opens.\n\n"
+                    "Drag the EdgeSnap icon from SYS:Utilities/Commodities "
+                    "into its list, or pick it with Add..., and press "
+                    "Save: EdgeSnap then starts with Workbench at every "
+                    "boot.")
+               (all))
+      (run "Run >NIL: SYS:Prefs/WBStartup")
+    ))
 
 ; What was changed outside EdgeSnap is said on a page of its own, to
 ; every user level: nobody should find a system setting different and
@@ -506,21 +582,44 @@
 ; (quiet): our own closing text says what happened - the Installer's
 ; standard one would add that EdgeSnap "is in Work:", which is not
 ; where any of it went.
-(exit (cat #done-head
+; In a trial run (the Installer's "pretend" mode) nothing was copied,
+; and the page used to say "is installed" all the same: an AmigaOS 4
+; user who had chosen it would find nothing where it said (2026-11-29).
+(exit (cat (if (= @pretend 1)
+               (cat "This was a trial run: nothing was installed.\n\n"
+                    "A real installation would put:\n"
+                    "    LIBS:edgesnap.library\n")
+               #done-head)
            "    " #cmd-path "\n"
            (if (= #aros 1)
                "    (started by Wanderer at every boot)\n"
                "")
            #done-mid
-           (if (= #aros 1)
-               ""
-               "    one line in S:User-Startup\n")
+           (if (or (= #system 1) (and (= #system 0) (= #os4-wblist 0)))
+               "    one line in S:User-Startup\n"
+               "")
            "    " (tackon #guide-dest "EdgeSnap.guide") "\n\n"
-           "The drawer you ran this from can be deleted.\n"
+           (if (= @pretend 1)
+               ""
+               "The drawer you ran this from can be deleted.\n")
+           (if (= #moved-from-c 1)
+               "The old copy in C: was removed.\n"
+               "")
            (if (= #old-preview 1)
                (cat "\nThe copy of the first preview in C: was removed. Its "
                     "line in S:User-Startup, Run >NIL: C:EdgeSnap, does "
                     "nothing now; delete it when you like.\n")
                "")
-           #done-tail-1 #startup-line #done-tail-2)
+           ; AmigaOS 4's Installer window is short: a long start line
+           ; ran under the button (2026-11-29); there the commodity's
+           ; icon in SYS:Utilities/Commodities starts it by hand
+           (if (= @pretend 1)
+               ""
+               (cat (if (= #system 0)
+                        (if (= #os4-wblist 1)
+                            (cat "\nIt starts once it is in Workbench's "
+                                 "start list.")
+                            "\nIt starts with the system.")
+                        (cat #done-tail-1 #startup-line))
+                    #done-tail-2)))
       (quiet))

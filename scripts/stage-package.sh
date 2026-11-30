@@ -37,11 +37,10 @@ if [ -f "$ROOT/build/os4/EdgeSnapPrefs" ]; then
     # (scripts/make-system-icons.py).
     cp "$ROOT/assets/os4/EdgeSnapPrefs.info" "$DEST/os4/EdgeSnapPrefs.info"
 fi
-# The commodity's own Workbench icon. The installer does not use it -
-# it writes a line into S:User-Startup - but the manual tells anyone
-# who prefers SYS:WBStartup to drop the program AND this icon in there,
-# and a package should carry what its documentation promises. The icon
-# holds DONOTWAIT and every setting as a commented tooltype.
+# The commodity's own Workbench icon: the installer puts the program
+# into SYS:Utilities/Commodities with it, and it is what the user drags
+# into SYS:Prefs/WBStartup to have Workbench start it. The icon holds
+# DONOTWAIT and every setting as a commented tooltype.
 cp "$ROOT/assets/os4/EdgeSnap.info" "$DEST/os4/EdgeSnap.info"
 if [ -f "$ROOT/build/morphos/EdgeSnap" ]; then
     cp "$ROOT/build/morphos/EdgeSnap"         "$DEST/mos/EdgeSnap"
@@ -155,8 +154,10 @@ tried it on AROS One x86.
 
 TO INSTALL: double-click the Install icon. It recognises the system,
 proposes the matching build, and puts everything where it belongs,
-including one line in S:User-Startup (on AROS the commodity goes into
-SYS:WBStartup instead), so snapping is simply there from the next boot.
+so snapping is simply there from the next boot: on MorphOS with one
+line in S:User-Startup, on AmigaOS 4 with that line or from Workbench's
+start list, as you choose (the commodity goes into
+SYS:Utilities/Commodities), on AROS from SYS:WBStartup.
 On the Raspberry Pi and on 32-bit AROS, and on any AROS whose own
 Installer cannot copy files, Install does the work itself after one
 question. Updating is installing again: no reboot needed, except that

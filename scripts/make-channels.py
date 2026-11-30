@@ -203,10 +203,12 @@ Report it here, or to the address at the top of this file:
     ("INSTALLING", """
 Unpack the archive and double-click Install. It recognises the system,
 proposes the matching build, and asks before doing anything: the library
-goes to LIBS: and the preferences window to SYS:Prefs/. On AmigaOS 4 and
-MorphOS the commodity goes to C: with a line in S:User-Startup. On AROS
-it goes to SYS:WBStartup with its icon, and the first preview's copy in
-C: is stopped and removed. On the Raspberry Pi and on 32-bit AROS, and
+goes to LIBS: and the preferences window to SYS:Prefs/. On MorphOS the
+commodity goes to C: with a line in S:User-Startup. On AmigaOS 4 it goes
+to SYS:Utilities/Commodities, and the installer asks whether it starts
+from S:User-Startup or from Workbench's start list (SYS:Prefs/WBStartup);
+a copy left in C: by an older version is removed. On AROS it goes to
+SYS:WBStartup with its icon. On the Raspberry Pi and on 32-bit AROS, and
 on any AROS whose own Installer cannot copy files, Install does all of
 this by itself after one question. Updating is just installing again: the running copy
 is stopped and replaced, with no reboot, except that on the Raspberry Pi
