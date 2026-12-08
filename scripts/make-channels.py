@@ -75,14 +75,15 @@ AROS_REPLACES_ARCHIVES = "utility/workbench/edgesnap.x86_64-aros-v11.lha"
 # became 3532, the 0.5 one replaced 3532 and became 3549, the 0.51 one
 # replaced 3549 and became 3564, the 0.52 one replaced 3564 and became
 # 3602, the 0.53 one replaced 3602 and became 3610, the 0.54 one
-# replaced 3610 and became 3628. Before each release, read them off
+# replaced 3610 and became 3628, the 0.55 one replaced 3628 and became
+# 3653. Before each release, read them off
 # the entries' pages (the fileid= in their links) and set them here.
-AROS_ARCHIVES_FILEID = 3628  # x86_64, 0.54, checked 2026-11-27
+AROS_ARCHIVES_FILEID = 3653  # x86_64, 0.55, checked 2026-12-08
 # The aarch64 entry, new in 0.42, replaced from 0.43 on.
-AROS_ARCHIVES_FILEID_ARM = 3629  # aarch64, 0.54, checked 2026-11-27
+AROS_ARCHIVES_FILEID_ARM = 3654  # aarch64, 0.55, checked 2026-12-08
 AROS_REPLACES_ARCHIVES_ARM = "utility/workbench/edgesnap.aarch64-aros.lha"
 # The i386 entry, added to 0.42 on 2026-10-15, replaced from 0.43 on.
-AROS_ARCHIVES_FILEID_I386 = 3630  # i386, 0.54, checked 2026-11-27
+AROS_ARCHIVES_FILEID_I386 = 3655  # i386, 0.55, checked 2026-12-08
 AROS_REPLACES_ARCHIVES_I386 = "utility/workbench/edgesnap.i386-aros.lha"
 OUT = os.path.join(ROOT, "build", "channels")
 
@@ -116,22 +117,31 @@ SHORT = "Tile windows by dragging them to an edge"
 
 BODY = [
     ("WHAT IS NEW IN %s" % VERSION, """
-On MorphOS, Expose (Amiga-Tab) showed EdgeSnap with the default tool
-icon: it shows each running program with the icon of its file, and the
-commodity in C: had none. The installer now puts the commodity's icon
-beside it; if you have 0.54, installing 0.55 is enough.
+A notification on screen no longer takes room from the windows. On
+MorphOS a MagicBeacon notification, such as the end of a download in
+Wayfarer, sits in a corner of the top edge with the shape of a short
+dock, and while it was there EdgeSnap kept windows below it: a window
+snapped at that moment came out shorter by the height of the
+notification. edgesnap.library 2.28 recognises the windows of the
+notification server, MagicBeacon on MorphOS and Ringhio on AmigaOS 4,
+and never takes them for a dock.
 
-On MorphOS and AROS the preferences window shows EdgeSnap's icon when
-it is iconified, and on a screen under 720 lines (640x480, 800x600, a
-PAL 576) its pages scroll and the window fits the screen, Save, Use
-and Cancel included. On AmigaOS 4 the note under "Show the preview
-frame" now follows the GUI settings while the window is open, instead
-of being read only as it opens. Snapping works as in 0.54, and
-edgesnap.library stays 2.27.
+On AmigaOS 4 the installer puts the commodity into
+SYS:Utilities/Commodities with its icon, and asks how it should start:
+with a line in S:User-Startup, as before, or from Workbench's start
+list, in which case it opens the WBStartup preferences at the end for
+you to add it there. A copy left in C: by an older version is stopped
+and removed. In a trial run (the Installer's pretend mode) it now says
+that nothing was installed. On MorphOS and AROS installing works as
+before. Snapping otherwise works as in 0.55, and the SDK follows the
+library to 2.28.
 
-For programmers, edgesnap.library now has an SDK, in an archive of its
-own on Aminet (dev/misc): the headers, autodocs, the .fd and a small
-layout client for the three systems as an example.
+Since 0.55, on MorphOS, Expose (Amiga-Tab) shows EdgeSnap with its own
+icon; on MorphOS and AROS the preferences window shows its icon when
+iconified, and on a screen under 720 lines its pages scroll and the
+window fits. edgesnap.library has an SDK, in an archive of its own on
+Aminet (dev/misc): the headers, autodocs, the .fd and a small layout
+client for the three systems as an example.
 
 Since 0.54, Docks, Margins and the system's "Windows can move
 off-screen" have a page of their own in the preferences, Screen, so the
@@ -188,8 +198,8 @@ is simply there. Nobody has to launch anything.
 """),
     ("THIS IS A BETA", """
 Version %s is still a beta. I tried the changes on a PowerMac G5 with
-MorphOS 3.21, and under emulation on AmigaOS 4.1 Final Edition Update 3
-and AROS One 1.3 x86_64. The snapping itself is the 0.53 code, tested
+MorphOS 3.21, and under emulation on AmigaOS 4.1 Final Edition Update 3.
+The snapping itself is the 0.53 code, tested
 then on a Sam460ex, a PowerMac G5 with MorphOS 3.20 and AROS One 1.3.
 
 The interface below 1.0 is not frozen. If EdgeSnap covers your dock,
@@ -633,12 +643,12 @@ screen edge or corner and it glides into that half or quarter of the
 screen. Two windows side by side share a seam that can be dragged to
 re-balance them. It installs as a commodity that starts with the system.
 MIT licence."""
-MORPHOS_STORAGE_NEW = ("New in %s: Expose (Amiga-Tab) shows EdgeSnap with "
-                       "its own icon, which the installer now puts beside "
-                       "the commodity in C:; the preferences window shows "
-                       "its icon when iconified, and on a screen under 720 "
-                       "lines its pages scroll and it fits the screen. "
-                       "Snapping works as in 0.54 (library %s)."
+MORPHOS_STORAGE_NEW = ("New in %s: a MagicBeacon notification on screen, "
+                       "such as the end of a download in Wayfarer, no "
+                       "longer takes room from the windows: the library "
+                       "(now %s) never takes the notification server's "
+                       "windows for a dock. Snapping otherwise works as "
+                       "in 0.55."
                        % (VERSION, LIBRARY_VERSION))
 
 

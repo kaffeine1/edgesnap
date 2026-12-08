@@ -94,14 +94,14 @@ explains the rest.
 
 ## Status
 
-**0.55 (2026-11-28)** is the current release, with `edgesnap.library`
-2.27. It is a beta, complete in what it does. On MorphOS the installer
-puts the commodity's icon beside it in `C:`, so Expose (Amiga-Tab)
-shows EdgeSnap with its own icon instead of the default tool one. On
-MorphOS and AROS the preferences window shows its icon when iconified,
-and on a screen under 720 lines its pages scroll and the window fits;
-on AmigaOS 4 the note under "Show the preview frame" follows the GUI
-settings while the window is open. Snapping works as in 0.54.
+**0.56 (2026-12-08)** is the current release, with `edgesnap.library`
+2.28. It is a beta, complete in what it does. A notification on screen
+no longer takes room from the windows: the library never takes the
+windows of the notification server, MagicBeacon on MorphOS and Ringhio
+on AmigaOS 4, for a dock. On AmigaOS 4 the installer puts the commodity
+into `SYS:Utilities/Commodities` and asks whether it starts from
+`S:User-Startup` or from Workbench's start list. Snapping otherwise
+works as in 0.55.
 What each release changed is on the
 [Releases](https://github.com/kaffeine1/edgesnap/releases) page.
 

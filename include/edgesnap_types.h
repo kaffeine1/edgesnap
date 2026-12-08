@@ -157,10 +157,10 @@
  *       token. A window opened in its place with nothing in between
  *       still can. No vector changes.
  *   2.28 - a window of a notification server (MagicBeacon on MorphOS,
- *       Ringhio on AmigaOS 4) is never a dock: a notification in a corner of the top edge
- *       had the shape of a short dock, and while it was on screen the
- *       usable area lost a band as deep as the notification. No
- *       vector changes.
+ *       Ringhio on AmigaOS 4) is never a dock: a notification in a
+ *       corner of the top edge had the shape of a short dock, and while
+ *       it was on screen the usable area lost a band as deep as the
+ *       notification. No vector changes.
  */
 #define ES_API_VERSION       2
 /* A client that uses a vector appended after 2.2 must check that the

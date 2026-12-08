@@ -74,6 +74,9 @@ cp "$ROOT/LICENSE" "$SDK/LICENSE"
 # Aminet: Short at most 40 characters, and only its own architecture
 # tokens (no x86_64-aros or aarch64-aros: the AROS builds are named in
 # the text, as the EdgeSnap packages do).
+# Replaces names the entry itself, as the EdgeSnap readmes do: from the
+# second upload (library 2.28) on, an entry sent without it can get its
+# page but not its file.
 cat > "$SDK/$NAME.readme" <<EOF
 Short:        SDK of the window snapping library
 Author:       michele.dipace@kaffeine.net (Michele Dipace)
@@ -82,6 +85,7 @@ Type:         dev/misc
 Version:      $LIBVER
 Architecture: ppc-amigaos >= 4.0.0; ppc-morphos; i386-aros
 License:      MIT
+Replaces:     dev/misc/edgesnap-sdk.lha
 
 edgesnap.library is what EdgeSnap does, window snapping in the style of
 Windows and macOS, offered to any program: the EdgeSnap commodity is

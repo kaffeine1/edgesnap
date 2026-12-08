@@ -19,8 +19,8 @@
 #ifndef EDGESNAP_VERSION_H
 #define EDGESNAP_VERSION_H
 
-#define ES_VERSION       "0.55"
-#define ES_VERSION_LABEL "0.55 beta"
-#define ES_VERSION_DATE  "28.11.2026"
+#define ES_VERSION       "0.56"
+#define ES_VERSION_LABEL "0.56 beta"
+#define ES_VERSION_DATE  "08.12.2026"
 
 #endif /* EDGESNAP_VERSION_H */

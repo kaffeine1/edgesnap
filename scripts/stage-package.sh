@@ -124,7 +124,7 @@ Short:        Tile windows by dragging them to an edge
 Author:       michele.dipace@kaffeine.net (Michele Dipace)
 Uploader:     michele.dipace@kaffeine.net (Michele Dipace)
 Type:         util/cdity
-Version:      0.55 (beta)
+Version:      0.56 (beta)
 Architecture: ppc-amigaos >= 4.0.0; ppc-morphos; x86_64-aros; aarch64-aros; i386-aros
 License:      MIT
 
@@ -163,18 +163,21 @@ Installer cannot copy files, Install does the work itself after one
 question. Updating is installing again: no reboot needed, except that
 on the Raspberry Pi a new library takes over at the next boot.
 
-On MorphOS, Expose (Amiga-Tab) showed EdgeSnap with the default tool
-icon: it shows each program with the icon of its file, and the
-commodity in C: had none. The installer now puts it there. On MorphOS
-and AROS the preferences window shows EdgeSnap's icon when iconified,
-and on a screen under 720 lines (640x480, 800x600) its pages scroll
-and the window fits the screen. On AmigaOS 4 the note under "Show the
-preview frame" now follows the GUI settings while the window is open.
-Snapping works as in 0.54, and edgesnap.library stays 2.27.
+A notification on screen no longer takes room from the windows: on
+MorphOS a MagicBeacon notification in a corner of the top edge looked
+like a short dock, and a window snapped while it was there came out
+shorter. edgesnap.library 2.28 never takes the windows of the
+notification server, MagicBeacon on MorphOS and Ringhio on AmigaOS 4,
+for a dock. On AmigaOS 4 the installer puts the commodity into
+SYS:Utilities/Commodities and asks whether it starts from
+S:User-Startup or from Workbench's start list; a copy left in C: by an
+older version is removed. Snapping otherwise works as in 0.55.
 
-For programmers there is now an SDK, in an archive of its own:
-headers, autodocs, the .fd and a small example client for the three
-systems.
+Since 0.55, on MorphOS, Expose (Amiga-Tab) shows EdgeSnap with its own
+icon; on MorphOS and AROS the preferences window shows its icon when
+iconified, and on a screen under 720 lines its pages scroll. For
+programmers there is an SDK, in an archive of its own: headers,
+autodocs, the .fd and a small example client for the three systems.
 
 Since 0.54, Docks, Margins and the system's "Windows can move
 off-screen" have a page of their own in the preferences, Screen, so
