@@ -164,3 +164,7 @@ cp "$OUT" "$CH/edgesnap-sdk.lha"
 cp "$SDK/$NAME.readme" "$CH/edgesnap-sdk.readme"
 echo "aminet-sdk: build/channels/aminet-sdk/edgesnap-sdk.lha + .readme (dev/misc)"
 ls -l "$OUT"
+
+# The same archive for OS4Depot, MorphOS-Storage and The AROS Archives,
+# each with its own readme (and the AROS Archives script).
+python3 "$ROOT/scripts/make-sdk-channels.py"
