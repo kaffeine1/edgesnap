@@ -77,6 +77,9 @@ cp "$ROOT/LICENSE" "$SDK/LICENSE"
 # Replaces names the entry itself, as the EdgeSnap readmes do: from the
 # second upload (library 2.28) on, an entry sent without it can get its
 # page but not its file.
+# No License: field: Aminet has none and its robot answers an upload that
+# carries one with a complaint (09.12.2026, library 2.28). MIT is stated
+# in the last paragraph, as the EdgeSnap readmes do.
 cat > "$SDK/$NAME.readme" <<EOF
 Short:        SDK of the window snapping library
 Author:       michele.dipace@kaffeine.net (Michele Dipace)
@@ -84,7 +87,6 @@ Uploader:     michele.dipace@kaffeine.net (Michele Dipace)
 Type:         dev/misc
 Version:      $LIBVER
 Architecture: ppc-amigaos >= 4.0.0; ppc-morphos; i386-aros
-License:      MIT
 Replaces:     dev/misc/edgesnap-sdk.lha
 
 edgesnap.library is what EdgeSnap does, window snapping in the style of
@@ -119,7 +121,7 @@ revision, as the example does, since OpenLibrary() checks the version
 only. The revision each call came with is in its NAME line, (V2.n).
 
 The source of the library, the commodity and this SDK is at
-https://github.com/kaffeine1/edgesnap
+https://github.com/kaffeine1/edgesnap, under the MIT license (LICENSE).
 EOF
 
 # Self-sufficient: the example must build against the staged headers
