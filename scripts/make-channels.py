@@ -78,12 +78,12 @@ AROS_REPLACES_ARCHIVES = "utility/workbench/edgesnap.x86_64-aros-v11.lha"
 # replaced 3610 and became 3628, the 0.55 one replaced 3628 and became
 # 3653. Before each release, read them off
 # the entries' pages (the fileid= in their links) and set them here.
-AROS_ARCHIVES_FILEID = 3653  # x86_64, 0.55, checked 2026-12-08
+AROS_ARCHIVES_FILEID = 3666  # x86_64, 0.56, checked 2026-12-09
 # The aarch64 entry, new in 0.42, replaced from 0.43 on.
-AROS_ARCHIVES_FILEID_ARM = 3654  # aarch64, 0.55, checked 2026-12-08
+AROS_ARCHIVES_FILEID_ARM = 3667  # aarch64, 0.56, checked 2026-12-09
 AROS_REPLACES_ARCHIVES_ARM = "utility/workbench/edgesnap.aarch64-aros.lha"
 # The i386 entry, added to 0.42 on 2026-10-15, replaced from 0.43 on.
-AROS_ARCHIVES_FILEID_I386 = 3655  # i386, 0.55, checked 2026-12-08
+AROS_ARCHIVES_FILEID_I386 = 3668  # i386, 0.56, checked 2026-12-09
 AROS_REPLACES_ARCHIVES_I386 = "utility/workbench/edgesnap.i386-aros.lha"
 OUT = os.path.join(ROOT, "build", "channels")
 
