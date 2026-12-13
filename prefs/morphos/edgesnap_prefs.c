@@ -54,6 +54,15 @@
 #include "prefs_io.h"
 #include "offscreen_sys.h"
 #include "support.h"
+#include "es_locale.h"
+#define ES_LOGO_WANT_PLANAR
+#if defined(__MORPHOS__)
+#define ES_LOGO_WANT_ARGB
+#include <mui/Rawimage_mcc.h>
+#elif defined(__AROS__)
+#define ES_LOGO_WANT_ARGB
+#endif
+#include "es_logo.h"
 #include "edgesnap_version.h"
 #include "edgesnap.h"
 
@@ -78,8 +87,8 @@ static const int es_zone_order[ES_ZONE_COUNT] = {
 };
 
 static const char *const es_zone_label[ES_ZONE_COUNT] = {
-    "Left", "Right", "Top left", "Top right",
-    "Bottom left", "Bottom right", "Maximize"
+    ES_N("Left"), ES_N("Right"), ES_N("Top left"), ES_N("Top right"),
+    ES_N("Bottom left"), ES_N("Bottom right"), ES_N("Maximize")
 };
 
 enum {
@@ -94,13 +103,13 @@ enum {
 /* The Project menu. MUI hands an item's user data back from
  * MUIM_Application_NewInput as if a button had returned it. */
 static struct NewMenu es_menu[] = {
-    { NM_TITLE, (STRPTR)"Project",                 NULL, 0, 0, NULL },
-    { NM_ITEM,  (STRPTR)"About...",                (STRPTR)"?", 0, 0,
+    { NM_TITLE, (STRPTR)ES_N("Project"),                 NULL, 0, 0, NULL },
+    { NM_ITEM,  (STRPTR)ES_N("About..."),                (STRPTR)"?", 0, 0,
                 (APTR)ES_ID_ABOUT },
-    { NM_ITEM,  (STRPTR)"Support development...",  NULL, 0, 0,
+    { NM_ITEM,  (STRPTR)ES_N("Support development..."),  NULL, 0, 0,
                 (APTR)ES_ID_SUPPORT },
     { NM_ITEM,  NM_BARLABEL,                       NULL, 0, 0, NULL },
-    { NM_ITEM,  (STRPTR)"Quit",                    (STRPTR)"Q", 0, 0,
+    { NM_ITEM,  (STRPTR)ES_N("Quit"),                    (STRPTR)"Q", 0, 0,
                 (APTR)MUIV_Application_ReturnID_Quit },
     { NM_END,   NULL,                              NULL, 0, 0, NULL }
 };
@@ -123,7 +132,7 @@ struct ESPrefsGui {
      * own labels have no colon: they also feed the AmigaGuide manual,
      * where "Edge distance: - Distance from..." would read badly. The
      * style guide wants one here, so the window adds it. */
-    char label[ES_MAX_SETTINGS][40];
+    char label[ES_MAX_SETTINGS][64];
     int scroll;             /* a short screen: the pages scroll      */
 };
 
@@ -150,7 +159,7 @@ static char **es_choices(const char *const *choices)
     int n = 0;
 
     while (choices[n] != 0 && n < 7) {
-        es_cycle_entries[n] = (char *)choices[n];
+        es_cycle_entries[n] = (char *)es_tr(choices[n]);
         n++;
     }
     es_cycle_entries[n] = 0;
@@ -240,7 +249,7 @@ static Object *es_zone_group(struct ESPrefsGui *gui)
         int zone = es_zone_order[i];
         int on = (gui->cfg.engine.zones_mask & ES_ZONEBIT(zone)) != 0;
         Object *check = MUI_MakeObject(MUIO_Checkmark, NULL);
-        Object *label = LLabel((char *)es_zone_label[i]);
+        Object *label = LLabel((char *)es_tr(es_zone_label[i]));
 
         gui->zone[i] = check;
         if (check == NULL) {
@@ -302,7 +311,7 @@ static const char *es_label(struct ESPrefsGui *gui, int index,
     char *out = gui->label[index];
     int n = 0;
 
-    while (text[n] != '\0' && n < 38) {
+    while (text[n] != '\0' && n < 62) {
         out[n] = text[n];
         n++;
     }
@@ -377,7 +386,7 @@ static Object *es_section(struct ESPrefsGui *gui, const ESSetting *t,
         }
         gui->field[i] = widget;
         if (widget != NULL) {
-            set(widget, MUIA_ShortHelp, (ESTagData)t[i].help);
+            set(widget, MUIA_ShortHelp, (ESTagData)es_tr(t[i].help));
         }
         if (widget == NULL) {
             continue;
@@ -393,8 +402,8 @@ static Object *es_section(struct ESPrefsGui *gui, const ESSetting *t,
             widget = es_left_aligned(widget);
         }
         label = (t[i].kind == ES_SET_BOOL)
-            ? Label1((char *)es_label(gui, i, t[i].label))
-            : Label2((char *)es_label(gui, i, t[i].label));
+            ? Label1((char *)es_label(gui, i, es_tr(t[i].label)))
+            : Label2((char *)es_label(gui, i, es_tr(t[i].label)));
         if (label != NULL) {
             tags[n].ti_Tag = MUIA_Group_Child;
             tags[n++].ti_Data = (ESTagData)label;
@@ -407,7 +416,7 @@ static Object *es_section(struct ESPrefsGui *gui, const ESSetting *t,
     {
         Object *body = MUI_NewObjectA(MUIC_Group, tags);
         Object *title = MUI_NewObject(MUIC_Text,
-                                      MUIA_Text_Contents, (ESTagData)t[first].group,
+                                      MUIA_Text_Contents, (ESTagData)es_tr(t[first].group),
                                       MUIA_Text_PreParse, (ESTagData)"\33b",
                                       TAG_DONE);
 
@@ -460,17 +469,28 @@ static Object *es_settings_group(struct ESPrefsGui *gui,
  */
 static Object *es_offscreen_group(struct ESPrefsGui *gui)
 {
-    static char label[] = "Windows can move off-screen:";
+    static char label[64];
     /* As bubble help, not as text in the window: two more lines made
      * the window 735 pixels tall, on AROS One's 768. */
-    static char help[] =
-        "The system's own setting, the same one IControl has.\n"
-        "Without it a dragged window stops at the edge of the screen,\n"
-        "and holds the pointer back with it.";
+    const char *help =
+        ES_T("The system's own setting, the same one IControl has.\n"
+             "Without it a dragged window stops at the edge of the screen,\n"
+             "and holds the pointer back with it.");
     Object *check = MUI_MakeObject(MUIO_Checkmark, NULL);
     Object *body;
     Object *title;
 
+    {
+        const char *text = ES_T("Windows can move off-screen");
+        int n = 0;
+
+        while (text[n] != '\0' && n < 62) {
+            label[n] = text[n];
+            n++;
+        }
+        label[n++] = ':';
+        label[n] = '\0';
+    }
     gui->offscreen = check;
     if (check == NULL) {
         return MUI_NewObject(MUIC_Rectangle, TAG_DONE);
@@ -600,7 +620,7 @@ static Object *es_settings_pages(struct ESPrefsGui *gui)
             }
             return NULL;
         }
-        gui->page_name[pages] = (char *)t[first].page;
+        gui->page_name[pages] = (char *)es_tr(t[first].page);
         if (es_same_group(t[first].page, "Hotkeys")) {
             gui->hotkey_page = pages;
         }
@@ -614,6 +634,93 @@ static Object *es_settings_pages(struct ESPrefsGui *gui)
     tags[n].ti_Data = 0;
     gui->pages = MUI_NewObjectA(MUIC_Register, tags);
     return gui->pages;
+}
+
+/*
+ * The logo, bottom left beside the buttons, built into the program:
+ * nothing to install and nothing to find at run time. On MorphOS the
+ * system's Rawimage.mcc draws it in full colour with its alpha, from the
+ * same ARGB pixels AmigaOS 4 uses, and on AROS Zune's Pixmap.mui does;
+ * the Bodychunk, colour 0 transparent and fifteen greys, has hard
+ * stair-stepped edges. A system without either class gets the
+ * Bodychunk, which MUI and Zune draw and remap on a screen with few
+ * colours. NULL is fine: the row goes without.
+ */
+#if defined(__MORPHOS__)
+/* struct MUI_RawimageData is four ULONGs and then the pixels; the class
+ * reads them while the window is open, so the block lives as long as
+ * the program. */
+static ULONG es_logo_raw[4 + ES_LOGO_W * ES_LOGO_H];
+#elif defined(__AROS__)
+#ifndef MUIC_Pixmap
+#define MUIC_Pixmap "Pixmap.mui"
+#endif
+#ifndef MUIA_Pixmap_Data
+#define MUIA_Pixmap_Data   (MUIB_MUI | 0x00429ea0)
+#define MUIA_Pixmap_Format (MUIB_MUI | 0x0042ab14)
+#define MUIA_Pixmap_Width  (MUIB_MUI | 0x0042ccb8)
+#define MUIA_Pixmap_Height (MUIB_MUI | 0x004288be)
+#endif
+#ifndef MUIV_Pixmap_Format_ARGB32
+#define MUIV_Pixmap_Format_ARGB32 2
+#endif
+/* Pixmap.mui takes ARGB32 as the bytes alpha, red, green, blue, whatever
+ * the processor's byte order; it draws from them, not from a copy, so
+ * they live as long as the program. */
+static UBYTE es_logo_raw[ES_LOGO_W * ES_LOGO_H * 4];
+#endif
+
+static Object *es_logo_object(void)
+{
+#ifdef __MORPHOS__
+    struct MUI_RawimageData *ri = (struct MUI_RawimageData *)es_logo_raw;
+    Object *raw;
+
+    ri->ri_Width = ES_LOGO_W;
+    ri->ri_Height = ES_LOGO_H;
+    ri->ri_Format = RAWIMAGE_FORMAT_RAW_ARGB_ID;
+    ri->ri_Size = sizeof(es_logo_argb);
+    memcpy(ri->ri_Data, es_logo_argb, sizeof(es_logo_argb));
+    raw = MUI_NewObject(MUIC_Rawimage,
+                        MUIA_Rawimage_Data, (ESTagData)ri,
+                        MUIA_FixWidth, ES_LOGO_W,
+                        MUIA_FixHeight, ES_LOGO_H,
+                        TAG_DONE);
+    if (raw != NULL)
+        return raw;
+#elif defined(__AROS__)
+    Object *raw;
+    ULONG i;
+
+    for (i = 0; i < ES_LOGO_W * ES_LOGO_H; i++) {
+        es_logo_raw[i * 4 + 0] = (UBYTE)(es_logo_argb[i] >> 24);
+        es_logo_raw[i * 4 + 1] = (UBYTE)(es_logo_argb[i] >> 16);
+        es_logo_raw[i * 4 + 2] = (UBYTE)(es_logo_argb[i] >> 8);
+        es_logo_raw[i * 4 + 3] = (UBYTE)es_logo_argb[i];
+    }
+    raw = MUI_NewObject(MUIC_Pixmap,
+                        MUIA_Pixmap_Width, ES_LOGO_W,
+                        MUIA_Pixmap_Height, ES_LOGO_H,
+                        MUIA_Pixmap_Format, MUIV_Pixmap_Format_ARGB32,
+                        MUIA_Pixmap_Data, (ESTagData)es_logo_raw,
+                        MUIA_FixWidth, ES_LOGO_W,
+                        MUIA_FixHeight, ES_LOGO_H,
+                        TAG_DONE);
+    if (raw != NULL)
+        return raw;
+#endif
+    return MUI_NewObject(MUIC_Bodychunk,
+                         MUIA_Bodychunk_Body, (ESTagData)es_logo_body,
+                         MUIA_Bodychunk_Compression, 0,
+                         MUIA_Bodychunk_Depth, ES_LOGO_DEPTH,
+                         MUIA_Bodychunk_Masking, 0,
+                         MUIA_Bitmap_Width, ES_LOGO_W,
+                         MUIA_Bitmap_Height, ES_LOGO_H,
+                         MUIA_Bitmap_SourceColors, (ESTagData)es_logo_colors,
+                         MUIA_Bitmap_Transparent, 0,
+                         MUIA_FixWidth, ES_LOGO_W,
+                         MUIA_FixHeight, ES_LOGO_H,
+                         TAG_DONE);
 }
 
 /* MUI_RequestA takes plain char * on MorphOS and CONST_STRPTR on AROS. */
@@ -631,18 +738,19 @@ static void es_key_error(struct ESPrefsGui *gui, int bad, int duplicate,
     const char *message;
 
     set(gui->pages, MUIA_Group_ActivePage, gui->hotkey_page);
-    args[0] = (ESTagData)t[bad].label;
+    args[0] = (ESTagData)es_tr(t[bad].label);
     args[1] = (ESTagData)text;
     if (duplicate >= 0) {
-        args[2] = (ESTagData)t[duplicate].label;
-        message = "The hotkey for %s:\n%s\n\nMatches %s. "
-                  "Choose another key or leave it empty.";
+        args[2] = (ESTagData)es_tr(t[duplicate].label);
+        message = ES_T("The hotkey for %s:\n%s\n\nMatches %s. "
+                       "Choose another key or leave it empty.");
     } else {
-        message = "Invalid hotkey for %s:\n%s\n\nUse an input "
-                  "description as Exchange writes it, or leave it empty.";
+        message = ES_T("Invalid hotkey for %s:\n%s\n\nUse an input "
+                       "description as Exchange writes it, or leave it "
+                       "empty.");
     }
     MUI_RequestA(gui->app, gui->win, 0,
-                 ES_REQ_TEXT("EdgeSnap Preferences"), ES_REQ_TEXT("_OK"),
+                 ES_REQ_TEXT(ES_T("EdgeSnap Preferences")), ES_REQ_TEXT(ES_T("_OK")),
                  ES_REQ_TEXT(message), (APTR)args);
     set(gui->win, MUIA_Window_ActiveObject, (ESTagData)gui->field[bad]);
 }
@@ -652,11 +760,9 @@ static void es_key_error(struct ESPrefsGui *gui, int bad, int duplicate,
 static void es_about(struct ESPrefsGui *gui)
 {
     MUI_RequestA(gui->app, gui->win, 0,
-                 ES_REQ_TEXT("About EdgeSnap Preferences"), ES_REQ_TEXT("_OK"),
-                 ES_REQ_TEXT("EdgeSnap " ES_VERSION_LABEL " ("
-                             ES_VERSION_DATE ")\n"
-                             "(c) 2026 Michele Dipace, MIT licence\n\n"
-                             ESP_REPO_URL),
+                 ES_REQ_TEXT(ES_T("About EdgeSnap Preferences")),
+                 ES_REQ_TEXT(ES_T("_OK")),
+                 ES_REQ_TEXT(esp_about_body()),
                  NULL);
 }
 
@@ -666,17 +772,18 @@ static void es_support(struct ESPrefsGui *gui)
     const char *url = NULL;
 
     switch (MUI_RequestA(gui->app, gui->win, 0,
-                         ES_REQ_TEXT("Support development"),
-                         ES_REQ_TEXT("Copy _Patreon link|Copy _Ko-fi link|"
-                                     "C_lose"),
-                         ES_REQ_TEXT(ESP_SUPPORT_BODY), NULL)) {
+                         ES_REQ_TEXT(ES_T("Support development")),
+                         ES_REQ_TEXT(ES_T("Copy _Patreon link|Copy _Ko-fi link|"
+                                          "C_lose")),
+                         ES_REQ_TEXT(esp_support_body()), NULL)) {
     case 1: url = ESP_SUPPORT_URL; break;
     case 2: url = ESP_KOFI_URL; break;
     }
     if (url != NULL && !esp_clip_text(url)) {
         MUI_RequestA(gui->app, gui->win, 0,
-                     ES_REQ_TEXT("Support development"), ES_REQ_TEXT("_OK"),
-                     ES_REQ_TEXT("The link could not be put on the clipboard."),
+                     ES_REQ_TEXT(ES_T("Support development")), ES_REQ_TEXT(ES_T("_OK")),
+                     ES_REQ_TEXT(ES_T("The link could not be put on the "
+                                      "clipboard.")),
                      NULL);
     }
 }
@@ -798,11 +905,11 @@ static void es_store_offscreen(struct ESPrefsGui *gui, int permanent)
     get(gui->offscreen, MUIA_Selected, &on);
     if (!eso_set(on ? 1 : 0, 1, permanent)) {
         MUI_RequestA(gui->app, gui->win, 0,
-                     ES_REQ_TEXT("EdgeSnap Preferences"),
-                     ES_REQ_TEXT("_OK"),
-                     ES_REQ_TEXT("\33c\"Windows can move off-screen\" could "
-                                 "not be written:\nthe system's "
-                                 "preferences file refused it."),
+                     ES_REQ_TEXT(ES_T("EdgeSnap Preferences")),
+                     ES_REQ_TEXT(ES_T("_OK")),
+                     ES_REQ_TEXT(ES_T("\33c\"Windows can move off-screen\" "
+                                      "could not be written:\nthe system's "
+                                      "preferences file refused it.")),
                      NULL);
     }
 }
@@ -848,6 +955,7 @@ int main(int argc, char **argv)
 {
     struct ESPrefsGui gui;
     struct DiskObject *icon = NULL;
+    Object *logo;
     Object *save;
     Object *use;
     Object *cancel;
@@ -905,23 +1013,32 @@ int main(int argc, char **argv)
      * and the pages are built in the same call as the window. */
     gui.scroll = es_short_screen();
 
-    save = SimpleButton("_Save");
-    use = SimpleButton("_Use");
-    cancel = SimpleButton("_Cancel");
+    /* From here on the texts are in the user's language; the catalog
+     * stays open until the window is gone, MUI keeps the pointers. */
+    es_locale_open();
+    for (i = 0; es_menu[i].nm_Type != NM_END; i++) {
+        if (es_menu[i].nm_Label != NM_BARLABEL) {
+            es_menu[i].nm_Label = (STRPTR)es_tr((const char *)es_menu[i].nm_Label);
+        }
+    }
+    logo = es_logo_object();
+    save = SimpleButton(ES_T("_Save"));
+    use = SimpleButton(ES_T("_Use"));
+    cancel = SimpleButton(ES_T("_Cancel"));
 
     gui.app = ApplicationObject,
         MUIA_Application_Title,       "EdgeSnap",
         MUIA_Application_Version,     (ESTagData)es_version_cookie,
         MUIA_Application_Copyright,   "(c) 2026 Michele Dipace",
         MUIA_Application_Author,      "Michele Dipace",
-        MUIA_Application_Description, "Window snapping preferences",
+        MUIA_Application_Description, (ESTagData)ES_T("Window snapping preferences"),
         MUIA_Application_Base,        "EDGESNAPPREFS",
         MUIA_Application_SingleTask,  TRUE,
         MUIA_Application_DiskObject,  (ESTagData)icon,
         MUIA_Application_Menustrip,
             MUI_MakeObject(MUIO_MenustripNM, (ESTagData)es_menu, 0),
         SubWindow, gui.win = WindowObject,
-            MUIA_Window_Title, "EdgeSnap Preferences",
+            MUIA_Window_Title, (ESTagData)ES_T("EdgeSnap Preferences"),
 #ifdef __AROS__
             ES_WINDOW_ID,
 #else
@@ -934,10 +1051,17 @@ int main(int argc, char **argv)
             WindowContents, VGroup,
                 Child, es_settings_pages(&gui),
                 Child, HGroup,
-                    MUIA_Group_SameWidth, TRUE,
-                    Child, save,
-                    Child, use,
-                    Child, cancel,
+                    Child, logo != NULL ? logo : HSpace(0),
+                    Child, VGroup,
+                        Child, VSpace(0),
+                        Child, HGroup,
+                            MUIA_Group_SameWidth, TRUE,
+                            Child, save,
+                            Child, use,
+                            Child, cancel,
+                        End,
+                        Child, VSpace(0),
+                    End,
                 End,
             End,
         End,
@@ -953,6 +1077,7 @@ int main(int argc, char **argv)
         }
         CloseLibrary(MUIMasterBase);
         CloseLibrary(CxBase);
+        es_locale_close();
 #ifdef __AROS__
         CloseLibrary((struct Library *)IntuitionBase);
 #endif
@@ -997,9 +1122,10 @@ int main(int argc, char **argv)
                     break;
                 }
                 MUI_RequestA(gui.app, gui.win, 0,
-                             ES_REQ_TEXT("EdgeSnap Preferences"),
-                             ES_REQ_TEXT("_OK"),
-                             ES_REQ_TEXT("The preferences could not be written."),
+                             ES_REQ_TEXT(ES_T("EdgeSnap Preferences")),
+                             ES_REQ_TEXT(ES_T("_OK")),
+                             ES_REQ_TEXT(ES_T("The preferences could not be "
+                                              "written.")),
                              NULL);
             }
         }
@@ -1027,6 +1153,7 @@ int main(int argc, char **argv)
 
     set(gui.win, MUIA_Window_Open, FALSE);
     MUI_DisposeObject(gui.app);
+    es_locale_close();
     /* MUI does not free an icon it was given: the program does, after. */
     if (icon != NULL) {
         FreeDiskObject(icon);

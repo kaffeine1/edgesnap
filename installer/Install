@@ -8,7 +8,7 @@
 
 (set #app "EdgeSnap")
 
-(set #app-version "0.56 beta")
+(set #app-version "0.6 beta")
 
 ; Short enough for the first window of AmigaOS 4's Installer: with
 ; the old paragraph the text ran under the buttons that choose the
@@ -328,6 +328,54 @@
     (protect "SYS:Prefs/EdgeSnap.info" "+rwed"))
 
 (complete 70)
+
+; --- the translations -----------------------------------------------
+;
+; One catalog per language, the same file on every system, in
+; LOCALE:Catalogs/<language>/ where locale.library looks for it; the
+; preferences window and the commodity both read it. A fresh MorphOS
+; 3.21 has no LOCALE: assign (an older system carried over may have
+; one) and does not read SYS:Locale/Catalogs: its locale.library looks
+; in MOSSYS:Locale/Catalogs on every one (tried on 3.21), so the
+; catalogs go there, beside the system's own. The package keeps
+; them in drawers with plain names; the system's drawers have its own:
+; the language's English name on AmigaOS 4 and AROS (what their own
+; LOCALE:Catalogs holds), its name in the language itself on MorphOS,
+; accents included (so this one file is ISO-8859-1). A language the
+; user does not use costs a 6 KB file.
+(set #cat-it "italian")
+(set #cat-de "german")
+(set #cat-fr "french")
+(set #cat-es "spanish")
+(set #cat-root "LOCALE:Catalogs")
+(if (= #system 1)
+    (
+      (set #cat-root "MOSSYS:Locale/Catalogs")
+      (set #cat-it "italiano")
+      (set #cat-de "deutsch")
+      (set #cat-fr "français")
+      (set #cat-es "español")
+    ))
+(set #cat-n 0)
+(while (< #cat-n 4)
+  (set #cat-src (select #cat-n "italiano" "deutsch" "francais" "espanol"))
+  (set #cat-dst (tackon #cat-root
+                  (select #cat-n #cat-it #cat-de #cat-fr #cat-es)))
+  (set #cat-file (tackon #cat-dst "edgesnap.catalog"))
+  (if (exists (cat "Catalogs/" #cat-src "/edgesnap.catalog"))
+      (
+        (if (= (exists #cat-dst) 0)
+            (makedir #cat-dst))
+        (if (exists #cat-file)
+            (protect #cat-file "+rwed"))
+        (copyfiles
+          (source (cat "Catalogs/" #cat-src "/edgesnap.catalog"))
+          (dest #cat-dst))
+        (protect #cat-file "+rwed")
+      ))
+  (set #cat-n (+ #cat-n 1)))
+
+(complete 75)
 
 ; --- windows that may go past the edge (MorphOS, first installation) --
 ;

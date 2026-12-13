@@ -52,6 +52,8 @@
 #include <gadgets/string.h>
 #include <gadgets/clicktab.h>
 #include <images/label.h>
+#include <images/bitmap.h>
+#include <graphics/rastport.h>
 #include <reaction/reaction_macros.h>
 
 #include <proto/exec.h>
@@ -68,10 +70,15 @@
 #include <proto/clicktab.h>
 #include <proto/commodities.h>
 #include <proto/label.h>
+#include <proto/bitmap.h>
+#include <proto/graphics.h>
 
 #include "prefs_io.h"
 #include "offscreen_sys.h"
 #include "support.h"
+#include "es_locale.h"
+#define ES_LOGO_WANT_ARGB
+#include "es_logo.h"
 #include "zones.h"
 #include "edgesnap_version.h"
 
@@ -99,13 +106,13 @@ static const char es_version_cookie[] __attribute__((used)) =
 #define MID_QUIT    3
 
 static struct NewMenu es_menu[] = {
-    { NM_TITLE, (STRPTR)"Project",                 NULL, 0, 0, NULL },
-    { NM_ITEM,  (STRPTR)"About...",                (STRPTR)"?", 0, 0,
+    { NM_TITLE, (STRPTR)ES_N("Project"),                 NULL, 0, 0, NULL },
+    { NM_ITEM,  (STRPTR)ES_N("About..."),                (STRPTR)"?", 0, 0,
                 (APTR)MID_ABOUT },
-    { NM_ITEM,  (STRPTR)"Support development...",  NULL, 0, 0,
+    { NM_ITEM,  (STRPTR)ES_N("Support development..."),  NULL, 0, 0,
                 (APTR)MID_SUPPORT },
     { NM_ITEM,  NM_BARLABEL,                       NULL, 0, 0, NULL },
-    { NM_ITEM,  (STRPTR)"Quit",                    (STRPTR)"Q", 0, 0,
+    { NM_ITEM,  (STRPTR)ES_N("Quit"),                    (STRPTR)"Q", 0, 0,
                 (APTR)MID_QUIT },
     { NM_END,   NULL,                              NULL, 0, 0, NULL }
 };
@@ -128,7 +135,7 @@ struct ESPrefsGui {
      * text, so these have to outlive the call that builds the window.
      * The table's labels carry no colon: they also feed the AmigaGuide
      * manual, where one would read badly. The window adds it. */
-    char label[ES_MAX_SETTINGS][40];
+    char label[ES_MAX_SETTINGS][64];
     Object *note_box;                    /* under "Show the preview   */
     Object *note;                        /* frame": the note, or NULL */
 };
@@ -155,6 +162,10 @@ struct CheckBoxIFace *ICheckBox;
 struct IntegerIFace *IInteger;
 struct ChooserIFace *IChooser;
 struct LabelIFace *ILabel;
+/* Only for the logo: without them the window goes without it. */
+struct Library *GfxBase, *BitMapBase;
+struct GraphicsIFace *IGraphics;
+struct BitMapIFace *IBitMap;
 
 static const int es_zone_order[ES_ZONE_COUNT] = {
     ES_ZONE_LEFT, ES_ZONE_RIGHT, ES_ZONE_TOP_LEFT, ES_ZONE_TOP_RIGHT,
@@ -162,8 +173,8 @@ static const int es_zone_order[ES_ZONE_COUNT] = {
 };
 
 static const char *const es_zone_label[ES_ZONE_COUNT] = {
-    "Left", "Right", "Top left", "Top right",
-    "Bottom left", "Bottom right", "Maximize"
+    ES_N("Left"), ES_N("Right"), ES_N("Top left"), ES_N("Top right"),
+    ES_N("Bottom left"), ES_N("Bottom right"), ES_N("Maximize")
 };
 
 /* ----------------------------------------------------------- classes */
@@ -195,6 +206,16 @@ static void es_close_class(struct Library *base, APTR iface)
 
 static int es_open_classes(void)
 {
+    int i;
+
+    /* The texts in the user's language from here on; the catalog stays
+     * open until es_close_classes(), after the window is gone. */
+    es_locale_open();
+    for (i = 0; es_menu[i].nm_Type != NM_END; i++) {
+        if (es_menu[i].nm_Label != NM_BARLABEL && es_menu[i].nm_Label != NULL) {
+            es_menu[i].nm_Label = (STRPTR)es_tr((const char *)es_menu[i].nm_Label);
+        }
+    }
     IntuitionBase = OpenLibrary("intuition.library", 51);
     if (IntuitionBase == NULL) {
         return 0;
@@ -226,13 +247,30 @@ static int es_open_classes(void)
                                 (APTR *)&IChooser);
     LabelBase = es_open_class("images/label.image", "main",
                               (APTR *)&ILabel);
+    GfxBase = OpenLibrary("graphics.library", 54);
+    if (GfxBase != NULL) {
+        IGraphics = (struct GraphicsIFace *)
+            GetInterface(GfxBase, "main", 1, NULL);
+    }
+    BitMapBase = es_open_class("images/bitmap.image", "main",
+                               (APTR *)&IBitMap);
     return WindowBase && LayoutBase && ButtonBase && CheckBoxBase &&
            IntegerBase && ChooserBase && LabelBase && StringBase &&
            ClickTabBase && ICommodities;
 }
 
+static struct BitMap *es_logo_bm;
+
 static void es_close_classes(void)
 {
+    es_locale_close();
+    /* After the window: bitmap.image draws from it, it does not copy. */
+    if (es_logo_bm != NULL) {
+        FreeBitMap(es_logo_bm);
+        es_logo_bm = NULL;
+    }
+    es_close_class(BitMapBase, IBitMap);
+    es_close_class(GfxBase, IGraphics);
     es_close_class(ClickTabBase, IClickTab);
     es_close_class(StringBase, IString);
     es_close_class(CxBase, ICommodities);
@@ -269,6 +307,23 @@ static int es_same_group(const char *a, const char *b)
     return *a == *b;
 }
 
+/* A chooser's labels in the user's language. One chooser has choices
+ * (the bypass qualifier), so one array that lives as long as the window
+ * is enough; the texts are the catalog's or literals. */
+static STRPTR es_choice_labels[8];
+
+static STRPTR *es_choices(const char *const *choices)
+{
+    int n = 0;
+
+    while (choices[n] != 0 && n < 7) {
+        es_choice_labels[n] = (STRPTR)es_tr(choices[n]);
+        n++;
+    }
+    es_choice_labels[n] = NULL;
+    return es_choice_labels;
+}
+
 /* The table's label with a colon, in storage that lives as long as the
  * window does. */
 static const char *es_label(struct ESPrefsGui *gui, int index,
@@ -277,7 +332,7 @@ static const char *es_label(struct ESPrefsGui *gui, int index,
     char *out = gui->label[index];
     int n = 0;
 
-    while (text[n] != '\0' && n < 38) {
+    while (text[n] != '\0' && n < 62) {
         out[n] = text[n];
         n++;
     }
@@ -330,7 +385,7 @@ static Object *es_zone_group(struct ESPrefsGui *gui)
         gui->zone[i] = CheckBoxObject,
             GA_ID, GID_ZONE + zone,
             GA_RelVerify, TRUE,
-            GA_Text, es_zone_label[i],
+            GA_Text, es_tr(es_zone_label[i]),
             GA_Selected, on ? TRUE : FALSE,
         End;
         es_add_child(row, gui->zone[i], NULL, 1);
@@ -412,7 +467,7 @@ static Object *es_widget(struct ESPrefsGui *gui, const ESSetting *s,
         return ChooserObject,
             GA_ID, GID_SETTING + index,
             GA_RelVerify, TRUE,
-            CHOOSER_LabelArray, s->choices,
+            CHOOSER_LabelArray, es_choices(s->choices),
             CHOOSER_Selected, value,
         End;
     case ES_SET_KEY:
@@ -468,8 +523,8 @@ static Object *es_frame_note(void)
     return HLayoutObject,
         LAYOUT_SpaceOuter, FALSE,
         LAYOUT_AddImage, LabelObject,
-            LABEL_Text, "Not shown now: windows are dragged with\n"
-                        "their contents and compositing is off.",
+            LABEL_Text, ES_T("Not shown now: windows are dragged with\n"
+                             "their contents and compositing is off."),
         LabelEnd,
     End;
 }
@@ -532,7 +587,7 @@ static Object *es_settings_page(struct ESPrefsGui *gui, const ESSetting *t,
             sect = VLayoutObject,
                 LAYOUT_SpaceOuter, TRUE,
                 LAYOUT_BevelStyle, BVS_GROUP,
-                LAYOUT_Label, t[i].group,
+                LAYOUT_Label, es_tr(t[i].group),
             End;
             if (sect == NULL) {
                 DisposeObject(rows);
@@ -546,7 +601,7 @@ static Object *es_settings_page(struct ESPrefsGui *gui, const ESSetting *t,
             DisposeObject(rows);
             return NULL;
         }
-        es_add_child(sect, gui->field[i], es_label(gui, i, t[i].label),
+        es_add_child(sect, gui->field[i], es_label(gui, i, es_tr(t[i].label)),
                      t[i].kind == ES_SET_BOOL ? 2 : 0);
         if (es_key_is(t[i].key, "PREVIEW")) {
             /* A box of its own right under the row, so that the note
@@ -588,7 +643,9 @@ static Object *es_settings_page(struct ESPrefsGui *gui, const ESSetting *t,
             return NULL;
         }
         es_add_child(rows, sect, NULL, 0);
-        es_add_child(sect, gui->offscreen, "Windows can move off-screen:", 2);
+        es_add_child(sect, gui->offscreen,
+                     es_label(gui, ES_MAX_SETTINGS - 1,
+                              ES_T("Windows can move off-screen")), 2);
     }
     /*
      * Empty space last, taking what is left over: the pages share the
@@ -640,7 +697,7 @@ static Object *es_settings_pages(struct ESPrefsGui *gui)
         }
         /* Each tab needs its own number: without one they were all 0,
          * and every click showed the first page (clicktab_gc.doc). */
-        label = AllocClickTabNode(TNA_Text, (ULONG)t[first].page,
+        label = AllocClickTabNode(TNA_Text, (ULONG)es_tr(t[first].page),
                                   TNA_Number, (ULONG)pages, TAG_DONE);
         if (label == NULL) {
             DisposeObject(body);
@@ -697,34 +754,91 @@ static Object *es_settings_pages(struct ESPrefsGui *gui)
     return gui->tabs;
 }
 
+/*
+ * The logo, bottom left beside the buttons: an ARGB picture built into
+ * the program, put in a bitmap of its own and drawn by bitmap.image with
+ * its alpha. Nothing to install and nothing to find at run time. NULL
+ * when graphics.library 54 or bitmap.image is missing: the row goes
+ * without it.
+ */
+static Object *es_logo_image(void)
+{
+    struct RastPort rp;
+
+    if (IGraphics == NULL || IBitMap == NULL) {
+        return NULL;
+    }
+    es_logo_bm = AllocBitMapTags(ES_LOGO_W, ES_LOGO_H, 32,
+                                 BMATags_PixelFormat, PIXF_A8R8G8B8,
+                                 BMATags_Clear, TRUE,
+                                 TAG_DONE);
+    if (es_logo_bm == NULL) {
+        return NULL;
+    }
+    InitRastPort(&rp);
+    rp.BitMap = es_logo_bm;
+    WritePixelArray((APTR)es_logo_argb, 0, 0, ES_LOGO_W * 4, PIXF_A8R8G8B8,
+                    &rp, 0, 0, ES_LOGO_W, ES_LOGO_H);
+    return BitMapObject,
+        BITMAP_BitMap, es_logo_bm,
+        BITMAP_Width, ES_LOGO_W,
+        BITMAP_Height, ES_LOGO_H,
+        BITMAP_Masking, TRUE,
+        BITMAP_HasAlpha, TRUE,
+    End;
+}
+
 static Object *es_build_window(struct ESPrefsGui *gui)
 {
     Object *rows = es_settings_pages(gui);
     Object *buttons;
+    Object *logo;
 
     if (rows == NULL) {
         return NULL;
     }
 
+    logo = es_logo_image();
     buttons = HLayoutObject,
         LAYOUT_SpaceOuter, TRUE,
         LAYOUT_EvenSize, TRUE,
         LAYOUT_AddChild, ButtonObject,
             GA_ID, GID_SAVE,
             GA_RelVerify, TRUE,
-            GA_Text, "_Save",
+            GA_Text, ES_T("_Save"),
         End,
         LAYOUT_AddChild, ButtonObject,
             GA_ID, GID_USE,
             GA_RelVerify, TRUE,
-            GA_Text, "_Use",
+            GA_Text, ES_T("_Use"),
         End,
         LAYOUT_AddChild, ButtonObject,
             GA_ID, GID_CANCEL,
             GA_RelVerify, TRUE,
-            GA_Text, "_Cancel",
+            GA_Text, ES_T("_Cancel"),
         End,
     End;
+    if (logo != NULL && buttons != NULL) {
+        /* The logo at its own size, the buttons centred beside it and
+         * as tall as they always were. */
+        Object *row = HLayoutObject,
+            LAYOUT_SpaceOuter, FALSE,
+            LAYOUT_VertAlignment, LALIGN_CENTER,
+            LAYOUT_AddImage, logo,
+            CHILD_WeightedWidth, 0,
+            CHILD_WeightedHeight, 0,
+            LAYOUT_AddChild, buttons,
+            CHILD_WeightedHeight, 0,
+        End;
+
+        if (row != NULL) {
+            buttons = row;
+        } else {
+            DisposeObject(logo);
+        }
+    } else if (logo != NULL) {
+        DisposeObject(logo);
+    }
 
     return WindowObject,
         /*
@@ -736,7 +850,7 @@ static Object *es_build_window(struct ESPrefsGui *gui)
         WA_IDCMP, IDCMP_CLOSEWINDOW | IDCMP_GADGETUP | IDCMP_GADGETDOWN |
                   IDCMP_REFRESHWINDOW | IDCMP_NEWSIZE | IDCMP_VANILLAKEY |
                   IDCMP_IDCMPUPDATE | IDCMP_MENUPICK | IDCMP_ACTIVEWINDOW,
-        WA_Title, "EdgeSnap Preferences",
+        WA_Title, ES_T("EdgeSnap Preferences"),
         WA_ScreenTitle, "EdgeSnap - by Michele Dipace",
         WA_Activate, TRUE,
         WA_DragBar, TRUE,
@@ -770,18 +884,18 @@ static void es_key_error(struct ESPrefsGui *gui, int bad, int duplicate,
                    PAGE_Current, gui->hotkey_page, TAG_DONE);
     es.es_StructSize = sizeof(es);
     es.es_Flags = 0;
-    es.es_Title = (STRPTR)"EdgeSnap Preferences";
-    es.es_GadgetFormat = (STRPTR)"OK";
-    args[0] = (ULONG)t[bad].label;
+    es.es_Title = (STRPTR)ES_T("EdgeSnap Preferences");
+    es.es_GadgetFormat = (STRPTR)ES_T("OK");
+    args[0] = (ULONG)es_tr(t[bad].label);
     args[1] = (ULONG)text;
     if (duplicate >= 0) {
-        args[2] = (ULONG)t[duplicate].label;
-        es.es_TextFormat = (STRPTR)"The hotkey for %s:\n%s\n\nMatches %s. "
-                                  "Choose another key or leave it empty.";
+        args[2] = (ULONG)es_tr(t[duplicate].label);
+        es.es_TextFormat = (STRPTR)ES_T("The hotkey for %s:\n%s\n\nMatches %s. "
+                                       "Choose another key or leave it empty.");
     } else {
-        es.es_TextFormat = (STRPTR)"Invalid hotkey for %s:\n%s\n\nUse an input "
-                                  "description as Exchange writes it, or "
-                                  "leave it empty.";
+        es.es_TextFormat = (STRPTR)ES_T("Invalid hotkey for %s:\n%s\n\nUse an input "
+                                       "description as Exchange writes it, or leave it "
+                                       "empty.");
     }
     EasyRequestArgs(gui->window, &es, NULL, args);
     ActivateGadget((struct Gadget *)gui->field[bad], gui->window, NULL);
@@ -883,11 +997,11 @@ static void es_store_offscreen(struct ESPrefsGui *gui, int permanent)
     if (!eso_set(on ? 1 : 0, 1, permanent)) {
         es.es_StructSize = sizeof(es);
         es.es_Flags = 0;
-        es.es_Title = (STRPTR)"EdgeSnap Preferences";
-        es.es_TextFormat = (STRPTR)"\"Windows can move off-screen\" could not "
-                           "be written:\nthe system's GUI preferences file "
-                           "refused it.";
-        es.es_GadgetFormat = (STRPTR)"OK";
+        es.es_Title = (STRPTR)ES_T("EdgeSnap Preferences");
+        es.es_TextFormat = (STRPTR)ES_T("\"Windows can move off-screen\" could not "
+                                        "be written:\nthe system's GUI preferences "
+                                        "file refused it.");
+        es.es_GadgetFormat = (STRPTR)ES_T("OK");
         EasyRequestArgs(gui->window, &es, NULL, NULL);
     }
 }
@@ -900,12 +1014,9 @@ static void es_about(struct ESPrefsGui *gui)
 
     es.es_StructSize = sizeof(es);
     es.es_Flags = 0;
-    es.es_Title = (STRPTR)"About EdgeSnap Preferences";
-    es.es_TextFormat = (STRPTR)"EdgeSnap " ES_VERSION_LABEL " ("
-                       ES_VERSION_DATE ")\n"
-                       "(c) 2026 Michele Dipace, MIT licence\n\n"
-                       ESP_REPO_URL;
-    es.es_GadgetFormat = (STRPTR)"OK";
+    es.es_Title = (STRPTR)ES_T("About EdgeSnap Preferences");
+    es.es_TextFormat = (STRPTR)esp_about_body();
+    es.es_GadgetFormat = (STRPTR)ES_T("OK");
     EasyRequestArgs(gui->window, &es, NULL, NULL);
 }
 
@@ -917,17 +1028,18 @@ static void es_support(struct ESPrefsGui *gui)
 
     es.es_StructSize = sizeof(es);
     es.es_Flags = 0;
-    es.es_Title = (STRPTR)"Support development";
-    es.es_TextFormat = (STRPTR)ESP_SUPPORT_BODY;
-    es.es_GadgetFormat = (STRPTR)"Copy Patreon link|Copy Ko-fi link|Close";
+    es.es_Title = (STRPTR)ES_T("Support development");
+    es.es_TextFormat = (STRPTR)esp_support_body();
+    es.es_GadgetFormat = (STRPTR)ES_T("Copy Patreon link|Copy Ko-fi link|"
+                                         "Close");
     switch (EasyRequestArgs(gui->window, &es, NULL, NULL)) {
     case 1: url = ESP_SUPPORT_URL; break;
     case 2: url = ESP_KOFI_URL; break;
     }
     if (url != NULL && !esp_clip_text(url)) {
-        es.es_TextFormat = (STRPTR)"The link could not be put on the "
-                           "clipboard.";
-        es.es_GadgetFormat = (STRPTR)"OK";
+        es.es_TextFormat = (STRPTR)ES_T("The link could not be put on the "
+                                        "clipboard.");
+        es.es_GadgetFormat = (STRPTR)ES_T("OK");
         EasyRequestArgs(gui->window, &es, NULL, NULL);
     }
 }
@@ -1113,10 +1225,10 @@ int main(int argc, char **argv)
 
                             es.es_StructSize = sizeof(es);
                             es.es_Flags = 0;
-                            es.es_Title = (STRPTR)"EdgeSnap Preferences";
-                            es.es_TextFormat = (STRPTR)
-                                "The preferences could not be written.";
-                            es.es_GadgetFormat = (STRPTR)"OK";
+                            es.es_Title = (STRPTR)ES_T("EdgeSnap Preferences");
+                            es.es_TextFormat = (STRPTR)ES_T(
+                                "The preferences could not be written.");
+                            es.es_GadgetFormat = (STRPTR)ES_T("OK");
                             EasyRequestArgs(gui.window, &es, NULL, NULL);
                         }
                     }

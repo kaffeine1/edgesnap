@@ -105,6 +105,17 @@ else
     echo "WARNING: no AROS i386 build - i386/ left empty" >&2
 fi
 
+# The translations: one catalog per language, the same file for every
+# system, made from catalogs/*.ct (scripts/catalog.py). The installers
+# put each into the drawer of LOCALE:Catalogs that the system names
+# that language with.
+python3 "$ROOT/scripts/catalog.py" catalogs >/dev/null
+for lang in "$ROOT"/build/catalogs/*/; do
+    lang=$(basename "$lang")
+    mkdir -p "$DEST/Catalogs/$lang"
+    cp "$ROOT/build/catalogs/$lang/edgesnap.catalog" "$DEST/Catalogs/$lang/edgesnap.catalog"
+done
+
 # The licence travels with the package. The readme and the guide both
 # say the MIT text is in here, and a licence that is only in the
 # repository is not in the hands of the person holding the archive.
@@ -124,7 +135,7 @@ Short:        Tile windows by dragging them to an edge
 Author:       michele.dipace@kaffeine.net (Michele Dipace)
 Uploader:     michele.dipace@kaffeine.net (Michele Dipace)
 Type:         util/cdity
-Version:      0.56 (beta)
+Version:      0.6 (beta)
 Architecture: ppc-amigaos >= 4.0.0; ppc-morphos; x86_64-aros; aarch64-aros; i386-aros
 License:      MIT
 
@@ -163,15 +174,23 @@ Installer cannot copy files, Install does the work itself after one
 question. Updating is installing again: no reboot needed, except that
 on the Raspberry Pi a new library takes over at the next boot.
 
-A notification on screen no longer takes room from the windows: on
-MorphOS a MagicBeacon notification in a corner of the top edge looked
-like a short dock, and a window snapped while it was there came out
-shorter. edgesnap.library 2.28 never takes the windows of the
+The preferences window and the commodity now speak Italian, German,
+French and Spanish when the system does, as set in the Locale
+preferences, and English otherwise: the installer puts one catalog per
+language into LOCALE:Catalogs, on MorphOS into MOSSYS:Locale/Catalogs.
+The preferences window also shows the
+EdgeSnap logo beside its buttons. Snapping works as in 0.56, and
+edgesnap.library is still 2.28.
+
+Since 0.56, a notification on screen no longer takes room from the
+windows: on MorphOS a MagicBeacon notification in a corner of the top
+edge looked like a short dock, and a window snapped while it was there
+came out shorter. edgesnap.library 2.28 never takes the windows of the
 notification server, MagicBeacon on MorphOS and Ringhio on AmigaOS 4,
 for a dock. On AmigaOS 4 the installer puts the commodity into
-SYS:Utilities/Commodities and asks whether it starts from
-S:User-Startup or from Workbench's start list; a copy left in C: by an
-older version is removed. Snapping otherwise works as in 0.55.
+SYS:Utilities/Commodities and asks whether it starts from S:User-Startup
+or from Workbench's start list; a copy left in C: by an older version is
+removed.
 
 Since 0.55, on MorphOS, Expose (Amiga-Tab) shows EdgeSnap with its own
 icon; on MorphOS and AROS the preferences window shows its icon when

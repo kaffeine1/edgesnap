@@ -86,6 +86,7 @@
 #include "registry.h"
 #include "config.h"
 #include "edgesnap_version.h"
+#include "../prefs/es_locale.h"
 
 /*
  * Which preview frame. Two techniques exist because two families of
@@ -3269,9 +3270,11 @@ static void spike_fatal(const char *text)
     }
     es.es_StructSize = sizeof(es);
     es.es_Flags = 0;
-    es.es_Title = (CONST_STRPTR)"EdgeSnap";
-    es.es_TextFormat = (CONST_STRPTR)"%s";
-    es.es_GadgetFormat = (CONST_STRPTR)"OK";
+    es.es_Title = (APTR)"EdgeSnap";
+    es.es_TextFormat = (APTR)"%s";
+    es.es_GadgetFormat = (APTR)ES_T("OK");
+    /* The log line above stays English; the requester is the user's. */
+    text = es_tr(text);
     EasyRequestArgs(NULL, &es, NULL, (APTR)&text);
 }
 
@@ -3282,7 +3285,7 @@ static int spike_open_edgesnap(void)
      * now, and its own init: the same two things the library glue
      * does in LibOpen(). */
     if (!esb_init()) {
-        spike_fatal("EdgeSnap could not initialise its snapping core.");
+        spike_fatal(ES_N("EdgeSnap could not initialise its snapping core."));
         return 0;
     }
     return 1;
@@ -3297,10 +3300,10 @@ static int spike_open_edgesnap(void)
 {
     EdgeSnapBase = OpenLibrary("edgesnap.library", ES_API_VERSION);
     if (EdgeSnapBase == NULL) {
-        spike_fatal("edgesnap.library could not be opened.\n\n"
-                    "It belongs in LIBS:. If EdgeSnap was installed and "
-                    "this still happens, the installation did not "
-                    "finish.");
+        spike_fatal(ES_N("edgesnap.library could not be opened.\n\n"
+                         "It belongs in LIBS:. If EdgeSnap was installed "
+                         "and this still happens, the installation did "
+                         "not finish."));
         return 0;
     }
     /*
@@ -3313,10 +3316,10 @@ static int spike_open_edgesnap(void)
      * on the first seam drag (2026-09-02).
      */
     if (EdgeSnapBase->lib_Revision < ES_LIB_MIN_REVISION) {
-        spike_fatal("edgesnap.library is older than this EdgeSnap "
-                    "needs.\n\nInstall the package again: the library "
-                    "in LIBS: must be replaced along with the "
-                    "commodity.");
+        spike_fatal(ES_N("edgesnap.library is older than this EdgeSnap "
+                         "needs.\n\nInstall the package again: the library "
+                         "in LIBS: must be replaced along with the "
+                         "commodity."));
         CloseLibrary(EdgeSnapBase);
         EdgeSnapBase = NULL;
         return 0;
@@ -3325,9 +3328,10 @@ static int spike_open_edgesnap(void)
     IEdgeSnap = (struct EdgeSnapIFace *)
         GetInterface(EdgeSnapBase, "main", 1, NULL);
     if (IEdgeSnap == NULL) {
-        spike_fatal("edgesnap.library is there but has no main "
-                    "interface.\n\nIt is probably an older version than "
-                    "this EdgeSnap needs: install the package again.");
+        spike_fatal(ES_N("edgesnap.library is there but has no main "
+                         "interface.\n\nIt is probably an older version "
+                         "than this EdgeSnap needs: install the package "
+                         "again."));
         CloseLibrary(EdgeSnapBase);
         EdgeSnapBase = NULL;
         return 0;
@@ -4699,6 +4703,8 @@ int main(int argc, char **argv)
                "commodities.library 37\n");
         return RETURN_FAIL;
     }
+    /* Exchange's line and the requesters in the user's language. */
+    es_locale_open();
 
     port = CreateMsgPort();
     if (port == NULL) {
@@ -4725,7 +4731,9 @@ int main(int argc, char **argv)
     nb.nb_Version = NB_VERSION;
     nb.nb_Name = (STRPTR)"EdgeSnap";
     nb.nb_Title = (STRPTR)"EdgeSnap " ES_VERSION " by Michele Dipace";
-    nb.nb_Descr = (STRPTR)"Drag windows to screen edges to tile them";
+    /* Commodities keeps at most 39 characters of it (CBD_DESCRLEN), in
+     * every language: scripts/catalog.py check measures them. */
+    nb.nb_Descr = (STRPTR)ES_T("Drag windows to the edges to tile them");
     nb.nb_Unique = NBU_UNIQUE | NBU_NOTIFY;
     nb.nb_Flags = COF_SHOW_HIDE;
     nb.nb_Pri = 0;
@@ -4761,9 +4769,9 @@ int main(int argc, char **argv)
 
     if (broker == NULL) {
         if (broker_err != CBERR_DUP) {
-            spike_fatal("EdgeSnap could not register itself with "
-                        "Commodities.\n\nIt will not run. Exchange and "
-                        "commodities.library are what it needs.");
+            spike_fatal(ES_N("EdgeSnap could not register itself with "
+                             "Commodities.\n\nIt will not run. Exchange "
+                             "and commodities.library are what it needs."));
         } else {
             spike_out("edgesnap: CxBroker failed (%ld) - already "
                       "running\n", (long)broker_err);
@@ -5001,6 +5009,7 @@ out:
     if (engine_sig != -1) {
         FreeSignal(engine_sig);
     }
+    es_locale_close();
     spike_close_libs();
     return rc;
 }

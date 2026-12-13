@@ -12,12 +12,17 @@
 #endif
 #endif
 
+#include <stdio.h>
+#include <string.h>
+
 #include <exec/types.h>
 #include <exec/io.h>
 #include <devices/clipboard.h>
 #include <proto/exec.h>
 
 #include "support.h"
+#include "es_locale.h"
+#include "edgesnap_version.h"
 
 /* IFF lengths are big-endian on every system, AROS on x86 included. */
 static void esp_be32(UBYTE *p, ULONG v)
@@ -83,4 +88,36 @@ int esp_clip_text(const char *text)
     DeleteIORequest((struct IORequest *)io);
     DeleteMsgPort(port);
     return ok;
+}
+
+const char *esp_support_body(void)
+{
+    static char body[640];
+    const char *patreon = ES_T("Support my work on Patreon. Contributions are "
+                               "voluntary;\nno subscription is required to "
+                               "use this software.");
+    const char *kofi = ES_T("If you prefer a one-time contribution, you "
+                            "can\nsupport my work on Ko-fi.");
+
+    if (strlen(patreon) + strlen(kofi) + sizeof(ESP_SUPPORT_URL) +
+        sizeof(ESP_KOFI_URL) + 8 > sizeof(body)) {
+        patreon = "";
+        kofi = "";
+    }
+    sprintf(body, "%s\n\n%s\n\n%s\n\n%s", patreon, ESP_SUPPORT_URL, kofi,
+            ESP_KOFI_URL);
+    return body;
+}
+
+const char *esp_about_body(void)
+{
+    static char body[320];
+    const char *licence = ES_T("MIT licence");
+
+    if (strlen(licence) > 80) {
+        licence = "MIT";
+    }
+    sprintf(body, "EdgeSnap %s (%s)\n(c) 2026 Michele Dipace, %s\n\n%s",
+            ES_VERSION_LABEL, ES_VERSION_DATE, licence, ESP_REPO_URL);
+    return body;
 }

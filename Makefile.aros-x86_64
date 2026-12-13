@@ -55,10 +55,10 @@ LIB_GEN := $(GEN)/edgesnap_start.c $(GEN)/edgesnap_end.c
 # it keeps only what a frontend needs of the core (settings, panel
 # classification for the dump, zone names for the log).
 CX_SRC := commodity/edgesnap_cx.c core/config.c core/panels.c core/zones.c \
-	core/engine.c
+	core/engine.c prefs/es_locale.c
 PREFS_SRC := prefs/morphos/edgesnap_prefs.c prefs/prefs_io.c \
 	core/config.c core/engine.c core/zones.c core/panels.c \
-	prefs/offscreen_sys.c core/offscreen.c prefs/support.c
+	prefs/offscreen_sys.c core/offscreen.c prefs/support.c prefs/es_locale.c
 
 # A module links without the program startup and without a C runtime.
 MODULE_LDFLAGS ?= -nostartfiles -nostdlib -L"$(AROS_SDK_ROOT)/lib" -L"$(SDK_GCC_ROOT)"
@@ -115,7 +115,7 @@ $(OUT)/sidebyside: examples/sidebyside.c $(GEN)/edgesnap_start.c
 # The varargs MUI_NewObject/MUI_MakeObject are not in muimaster.library
 # itself on AROS: they are link-time wrappers in libmui.a.
 $(OUT)/EdgeSnapPrefs: LDLIBS := -lmui $(LDLIBS)
-$(OUT)/EdgeSnapPrefs: $(PREFS_SRC)
+$(OUT)/EdgeSnapPrefs: $(PREFS_SRC) $(wildcard core/*.h prefs/*.h include/*.h)
 	$(call aros-link,,$(PREFS_SRC))
 
 clean:

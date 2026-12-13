@@ -9,7 +9,7 @@
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-VERSION="${1:-0.56}"
+VERSION="${1:-0.6}"
 
 # The version lives in include/edgesnap_version.h; the scripts and the
 # Installer cannot include a C header, so they are checked against it
@@ -70,6 +70,14 @@ if ! awk '
     exit 1
 fi
 echo "version $VERSION agrees across header, installer, guide and staging"
+
+# The translations agree with the sources: every text the programs ask
+# for is in catalogs/edgesnap.cd, prefs/es_strings.h matches it, and no
+# .ct breaks a format, a shortcut or Latin-1.
+if ! python3 "$ROOT/scripts/catalog.py" check; then
+    echo "ERROR: the catalogs do not agree with the sources" >&2
+    exit 1
+fi
 
 # The host tests are the only proof the portable core has; a release
 # that skips them is a release that trusts the last person to have run
@@ -152,6 +160,10 @@ EdgeSnap/EdgeSnap.guide.info
 EdgeSnap/EdgeSnap.readme
 EdgeSnap/EdgeSnap.readme.info
 EdgeSnap/EdgeSnap.prefs
+EdgeSnap/Catalogs/deutsch/edgesnap.catalog
+EdgeSnap/Catalogs/espanol/edgesnap.catalog
+EdgeSnap/Catalogs/francais/edgesnap.catalog
+EdgeSnap/Catalogs/italiano/edgesnap.catalog
 EdgeSnap/os4/EdgeSnap
 EdgeSnap/os4/EdgeSnap.info
 EdgeSnap/os4/edgesnap.library

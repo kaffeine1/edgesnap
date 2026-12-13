@@ -660,7 +660,12 @@ Installer 44.10 get the script.
 - **Phase 4, native integration:** the library on all three systems
   (OS4 interfaces, MorphOS jump table, AROS genmodule), the commodity
   as its client, `esnaptest` as an outside client. Done. Locale
-  catalogs are still missing.
+  catalogs since 0.6: the preferences window and the commodity look
+  their texts up by the English text (`ES_T()` in `prefs/es_locale.h`),
+  `scripts/catalog.py` keeps `catalogs/edgesnap.cd`, the `.ct` files
+  and `prefs/es_strings.h` in step with the sources and writes the
+  catalogs, the same file for every system. Italian, German, French
+  and Spanish.
 - **Phase 5a, one installer:** done (see above).
 - **Phase 5, upstream proposal:** releases on Aminet, OS4Depot,
   MorphOS-Storage and the AROS Archives. Still to come: the

@@ -94,14 +94,13 @@ explains the rest.
 
 ## Status
 
-**0.56 (2026-12-08)** is the current release, with `edgesnap.library`
-2.28. It is a beta, complete in what it does. A notification on screen
-no longer takes room from the windows: the library never takes the
-windows of the notification server, MagicBeacon on MorphOS and Ringhio
-on AmigaOS 4, for a dock. On AmigaOS 4 the installer puts the commodity
-into `SYS:Utilities/Commodities` and asks whether it starts from
-`S:User-Startup` or from Workbench's start list. Snapping otherwise
-works as in 0.55.
+**0.6 (2026-12-13)** is the current release, with `edgesnap.library`
+2.28. It is a beta, complete in what it does. The preferences window
+and the commodity speak Italian, German, French and Spanish when the
+system does, and English otherwise; the installer puts the catalogs
+into `LOCALE:Catalogs`, on MorphOS into `MOSSYS:Locale/Catalogs`. The
+preferences window shows the EdgeSnap logo beside its buttons. Snapping
+works as in 0.56.
 What each release changed is on the
 [Releases](https://github.com/kaffeine1/edgesnap/releases) page.
 
