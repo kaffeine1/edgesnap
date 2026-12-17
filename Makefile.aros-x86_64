@@ -42,7 +42,15 @@ LDLIBS += -lautoinit -lcrtprog -lcrt -lstdlib -lstdc.static \
 	-lamiga -laros -ldos -lexec -lutility -lgcc -lautoinit -lamiga
 endif
 
-OUT := build/aros-x86_64
+# Two x86_64 lines, two builds. ABIv11 (AROS One 1.3) is built on the
+# bench with the SDK in AROS_SDK_ROOT, and its loader wants 11 in the ELF
+# header's EI_ABIVERSION byte (offset 8, written as an octal escape).
+# ABIv1, the current AROS sources (nightlies, AROS.games), is built in
+# the Docker volume of an AROS master build, whose x86_64-aros-gcc knows
+# its own SDK: scripts/build-aros-x64-v1.sh passes AROS_ELF_ABIVERSION=
+# (the linker's own 1 stays) and OUT=build/aros-x86_64-v1.
+AROS_ELF_ABIVERSION ?= 013
+OUT ?= build/aros-x86_64
 GEN := $(OUT)/gen
 GENMODULE ?= genmodule
 
@@ -69,6 +77,10 @@ MODULE_LIBS ?= -Wl,--start-group -llibinit -lautoinit -lamiga -laros -lgcc -Wl,-
 all: $(OUT)/edgesnap.library $(OUT)/EdgeSnap $(OUT)/EdgeSnapPrefs $(OUT)/esnaptest \
      $(OUT)/sidebyside
 
+define aros-abi
+	$(if $(AROS_ELF_ABIVERSION),printf '\$(AROS_ELF_ABIVERSION)' | dd of="$@" bs=1 seek=8 conv=notrunc 2>/dev/null)
+endef
+
 # After linking: drop .got (the loader does not want it) and stamp the
 # ELF OS/ABI byte so AROS recognises its own binary. Both from the
 # sibling recipe that produced a binary that actually runs.
@@ -76,7 +88,7 @@ define aros-link
 	mkdir -p "$(dir $@)"
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(1) $(LDFLAGS) $(LDSTART) -o "$@" $(2) $(LDLIBS)
 	$(OBJCOPY) -R .got "$@"
-	printf '\013' | dd of="$@" bs=1 seek=8 conv=notrunc 2>/dev/null
+	$(call aros-abi)
 	@strings "$@" | grep -F '$$VER: ' | head -1
 endef
 
@@ -97,7 +109,7 @@ $(OUT)/edgesnap.library: $(GEN)/edgesnap_start.c $(LIB_SRC)
 		$(MODULE_LDFLAGS) -o "$@" $(LIB_GEN) $(LIB_SRC) \
 		-Wl,--undefined=EdgeSnap_1_EdgeSnap_OpenLib $(MODULE_LIBS)
 	$(OBJCOPY) -R .got "$@"
-	printf '\013' | dd of="$@" bs=1 seek=8 conv=notrunc 2>/dev/null
+	$(call aros-abi)
 	@strings "$@" | grep -F '$$VER: ' | head -1
 
 $(OUT)/EdgeSnap: $(CX_SRC) $(GEN)/edgesnap_start.c

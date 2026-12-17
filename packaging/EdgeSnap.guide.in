@@ -4,8 +4,8 @@
 @(c) "Copyright (c) 2026 Michele Dipace, MIT licence"
 @wordwrap
 
-@node MAIN "EdgeSnap 0.6 beta"
-@{b}EdgeSnap 0.6 beta@{ub}
+@node MAIN "EdgeSnap 0.61 beta"
+@{b}EdgeSnap 0.61 beta@{ub}
 Window snapping for AmigaOS 4.x, MorphOS and AROS (x86_64, aarch64, i386)
 by Michele Dipace <michele.dipace@kaffeine.net>
 
@@ -255,9 +255,20 @@ two actions on the same key even when the qualifiers are written in
 another order. The commodity skips a bad or duplicate key and says so
 in its output, so the rest of EdgeSnap still runs.
 
+On AROS, EdgeSnap can also come from the package manager (apkg in a
+Shell, PkgManager on Workbench). That installs nothing into the system:
+the commodity, the settings window and the library stay together in
+one drawer, @{b}SYS:Packages/edgesnap@{ub}. Start EdgeSnap from its
+icon there; to have it at every boot, add this line to
+@{b}S:User-Startup@{ub}:
+
+  Run >NIL: SYS:Packages/edgesnap/EdgeSnap
+
 @{b}Changing the settings@{ub}
 Open @{b}SYS:Prefs/EdgeSnap@{ub}: the installer puts it there, with
-the rest of the system's preferences. Change what you like and press
+the rest of the system's preferences. Without it, as from the package
+manager, the settings window is @{b}EdgeSnapPrefs@{ub} beside the
+commodity, and Exchange's Show and the popkey open that one. Change what you like and press
 Save; EdgeSnap follows immediately, without being restarted. Use
 applies the change for this session only, Cancel changes nothing.
 
@@ -373,7 +384,7 @@ everywhere.
 @{b}For programmers@{ub}
 
 @{b}Two version numbers, and why@{ub}
-EdgeSnap is 0.6: a beta, complete in what it does and tested on real
+EdgeSnap is 0.61: a beta, complete in what it does and tested on real
 MorphOS hardware, on a Raspberry Pi 400 with AROS, and on AmigaOS 4,
 MorphOS, AROS x86_64 and AROS i386 under emulation.
 @{b}edgesnap.library@{ub} says %%LIBVER%%, and that is not a mistake: a

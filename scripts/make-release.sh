@@ -9,7 +9,7 @@
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-VERSION="${1:-0.6}"
+VERSION="${1:-0.61}"
 
 # The version lives in include/edgesnap_version.h; the scripts and the
 # Installer cannot include a C header, so they are checked against it
@@ -112,6 +112,8 @@ for b in os4/EdgeSnap os4/edgesnap.library os4/EdgeSnapPrefs os4/esnaptest \
          morphos/EdgeSnap morphos/edgesnap.library morphos/EdgeSnapPrefs morphos/esnaptest \
          aros-x86_64/EdgeSnap aros-x86_64/edgesnap.library aros-x86_64/EdgeSnapPrefs aros-x86_64/esnaptest \
          aros-aarch64/EdgeSnap aros-aarch64/edgesnap.library aros-aarch64/EdgeSnapPrefs aros-aarch64/esnaptest \
+         aros-arm64-new/EdgeSnap aros-arm64-new/edgesnap.library aros-arm64-new/EdgeSnapPrefs aros-arm64-new/esnaptest \
+         aros-x86_64-v1/EdgeSnap aros-x86_64-v1/edgesnap.library aros-x86_64-v1/EdgeSnapPrefs aros-x86_64-v1/esnaptest \
          aros-i386/EdgeSnap aros-i386/edgesnap.library aros-i386/EdgeSnapPrefs aros-i386/esnaptest; do
     f="$ROOT/build/$b"
     if [ ! -f "$f" ]; then
@@ -126,7 +128,7 @@ if [ "$stale" != "0" ]; then
     echo "       rebuild every lane first: scripts/build-all.sh" >&2
     exit 1
 fi
-echo "binaries: all 20 newer than the newest source (${newest_name#$ROOT/})"
+echo "binaries: all 28 newer than the newest source (${newest_name#$ROOT/})"
 STAGE="$ROOT/build/release"
 OUT="$ROOT/build/EdgeSnap-$VERSION.lha"
 # AROS travels on its own: Aminet has no x86_64 token and the AROS
@@ -138,6 +140,14 @@ OUT_AROS="$ROOT/build/EdgeSnap-$VERSION-AROS64.lha"
 OUT_ARM="$ROOT/build/EdgeSnap-$VERSION-AROS-aarch64.lha"
 # And the 32-bit AROS (ABI v0: AROS One x86) its own, the same way.
 OUT_I386="$ROOT/build/EdgeSnap-$VERSION-AROS-i386.lha"
+# Two more since 0.61, for the AROS of the current sources: the
+# Raspberry Pi's built since 2026-11-24, whose struct Task lost a field
+# (the older aarch64 build crashes there, and this one on the older
+# systems), and x86_64 with ABIv1 (nightlies, AROS.games), where the
+# ABIv11 build does not load. Each is the archive of its processor with
+# the other build in the same drawer, so Install needs no change.
+OUT_ARMNEW="$ROOT/build/EdgeSnap-$VERSION-AROS-aarch64-new.lha"
+OUT_X64V1="$ROOT/build/EdgeSnap-$VERSION-AROS64-v1.lha"
 
 rm -rf "$STAGE"
 mkdir -p "$STAGE/EdgeSnap"
@@ -300,9 +310,28 @@ mv "$ARM/EdgeSnap/Install" "$ARM/EdgeSnap/Install.script"
 cp "$ROOT/installer/Install-aros" "$ARM/EdgeSnap/Install"
 mv "$I386/EdgeSnap/Install" "$I386/EdgeSnap/Install.script"
 cp "$ROOT/installer/Install-aros" "$I386/EdgeSnap/Install"
+ARMNEW="$ROOT/build/release-aros-aarch64-new"
+X64V1="$ROOT/build/release-aros-x86_64-v1"
+rm -rf "$ARMNEW" "$X64V1"
+cp -R "$ARM" "$ARMNEW"
+cp -R "$AROS" "$X64V1"
+for b in EdgeSnap edgesnap.library EdgeSnapPrefs esnaptest; do
+    cp "$ROOT/build/aros-arm64-new/$b" "$ARMNEW/EdgeSnap/aarch64/$b"
+    cp "$ROOT/build/aros-x86_64-v1/$b" "$X64V1/EdgeSnap/aros64/$b"
+done
+# A copy that kept its sibling's build would be the wrong archive.
+for d in "$ARMNEW" "$X64V1"; do
+    if cmp -s "$d/EdgeSnap/aarch64/EdgeSnap" "$ARM/EdgeSnap/aarch64/EdgeSnap" || \
+       cmp -s "$d/EdgeSnap/aros64/EdgeSnap" "$AROS/EdgeSnap/aros64/EdgeSnap"; then
+        echo "ERROR: $(basename "$d") carries the same build as its sibling" >&2
+        exit 1
+    fi
+done
 pack_one "$OUT" "$MAIN"
 pack_one "$OUT_AROS" "$AROS"
 pack_one "$OUT_ARM" "$ARM"
 pack_one "$OUT_I386" "$I386"
+pack_one "$OUT_ARMNEW" "$ARMNEW"
+pack_one "$OUT_X64V1" "$X64V1"
 
-ls -l "$OUT" "$OUT_AROS" "$OUT_ARM" "$OUT_I386"
+ls -l "$OUT" "$OUT_AROS" "$OUT_ARM" "$OUT_I386" "$OUT_ARMNEW" "$OUT_X64V1"

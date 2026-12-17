@@ -94,8 +94,14 @@ explains the rest.
 
 ## Status
 
-**0.6 (2026-12-13)** is the current release, with `edgesnap.library`
-2.28. It is a beta, complete in what it does. The preferences window
+**0.61 (2026-12-17)** is the current release for AROS, **0.6
+(2026-12-13)** for AmigaOS 4 and MorphOS, both with `edgesnap.library`
+2.28. 0.61 adds two AROS archives, for x86_64 with ABIv1 (the current
+nightlies, AROS.games) and for the Raspberry Pi's AROS built on
+2026-11-24 or later, and packages for AROS's package manager (apkg,
+PkgManager), which installs EdgeSnap in one drawer: when there is no
+`SYS:Prefs/EdgeSnap`, the commodity opens the `EdgeSnapPrefs` beside it.
+It is a beta, complete in what it does. Since 0.6 the preferences window
 and the commodity speak Italian, German, French and Spanish when the
 system does, and English otherwise; the installer puts the catalogs
 into `LOCALE:Catalogs`, on MorphOS into `MOSSYS:Locale/Catalogs`. The
@@ -145,7 +151,11 @@ road to 1.0.
   on.
 - AROS: `scripts/build-aros.sh` (x86_64, on a hosted AROS build
   machine, because a binary linked on the Mac does not start),
-  `build-aros-aarch64.sh` and `build-aros-i386.sh`.
+  `build-aros-aarch64.sh` (with `new`, for the Raspberry Pi's AROS of
+  2026-11-24 or later), `build-aros-x64-v1.sh` (x86_64 ABIv1, in the
+  Docker volume of an AROS master build) and `build-aros-i386.sh`.
+  `scripts/package-apkg.sh` makes the packages for apkg from the
+  release archives.
 - `scripts/build-all.sh` rebuilds every lane from clean, and
   `scripts/make-release.sh` checks the versions and packs the archives.
 

@@ -3637,23 +3637,52 @@ static void spike_hotkeys_print(void)
  * so nothing here waits for it and it reaches us the way any editor of
  * the file does. A missing program is said, since an asynchronous start
  * would fail in a Shell nobody sees.
+ *
+ * Without an installer the two programs stay side by side in one
+ * drawer: AROS's package manager (apkg) puts them in
+ * SYS:Packages/edgesnap and nothing in SYS:Prefs. So when there is no
+ * SYS:Prefs/EdgeSnap, the EdgeSnapPrefs beside this program is
+ * opened instead.
  */
 static void spike_open_prefs(void)
 {
-    BPTR lock = Lock((STRPTR)"SYS:Prefs/EdgeSnap", ACCESS_READ);
+    /* The beside-us path is written out in full: the command runs in a
+     * Shell of its own, where PROGDIR: would be that Shell's drawer. */
+    static char beside[512];
+    const char *prog = NULL;
+    BPTR lock;
     BPTR in;
     BPTR out;
     LONG rc = -1;
 
-    if (lock == 0) {
+    lock = Lock((STRPTR)"SYS:Prefs/EdgeSnap", ACCESS_READ);
+    if (lock != 0) {
+        UnLock(lock);
+        prog = "SYS:Prefs/EdgeSnap";
+    } else if (GetProgramDir() != 0 &&
+               NameFromLock(GetProgramDir(), (STRPTR)beside,
+                            (LONG)sizeof(beside)) &&
+               AddPart((STRPTR)beside, (STRPTR)"EdgeSnapPrefs",
+                       (ULONG)sizeof(beside))) {
+        lock = Lock((STRPTR)beside, ACCESS_READ);
+        if (lock != 0) {
+            UnLock(lock);
+            prog = beside;
+        }
+    }
+    if (prog == NULL) {
         spike_out("edgesnap: there is no SYS:Prefs/EdgeSnap to open\n");
         return;
     }
-    UnLock(lock);
     in = Open((STRPTR)"NIL:", MODE_OLDFILE);
     out = Open((STRPTR)"NIL:", MODE_NEWFILE);
     if (in != 0 && out != 0) {
-        rc = SystemTags((STRPTR)"SYS:Prefs/EdgeSnap",
+        /* quoted, for a drawer whose name has a space */
+        static char cmd[sizeof(beside) + 2];
+        cmd[0] = '"';
+        strcpy(cmd + 1, prog);
+        strcat(cmd, "\"");
+        rc = SystemTags((STRPTR)cmd,
                         SYS_Input, in,
                         SYS_Output, out,
                         SYS_Asynch, TRUE,
@@ -3668,7 +3697,7 @@ static void spike_open_prefs(void)
         if (out != 0) {
             Close(out);
         }
-        spike_out("edgesnap: could not start SYS:Prefs/EdgeSnap\n");
+        spike_out("edgesnap: could not start the preferences\n");
     }
 }
 

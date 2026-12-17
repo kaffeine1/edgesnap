@@ -135,7 +135,7 @@ Short:        Tile windows by dragging them to an edge
 Author:       michele.dipace@kaffeine.net (Michele Dipace)
 Uploader:     michele.dipace@kaffeine.net (Michele Dipace)
 Type:         util/cdity
-Version:      0.6 (beta)
+Version:      0.61 (beta)
 Architecture: ppc-amigaos >= 4.0.0; ppc-morphos; x86_64-aros; aarch64-aros; i386-aros
 License:      MIT
 
@@ -158,10 +158,23 @@ program can ask for the same things: the commodity is a client like
 any other. esnaptest, in the package, is a worked example.
 
 AmigaOS 4 and MorphOS share one archive; AROS has one for each
-processor. The x86_64 build requires ABIv11, as in AROS One 1.3; the
-aarch64 build is for the native AROS on the Raspberry Pi, and I tried it
-on a Pi 400; the i386 build is for the 32-bit AROS with ABI v0, and I
-tried it on AROS One x86.
+processor and ABI:
+
+  - AROS64: x86_64 with ABIv11, as in AROS One 1.3;
+  - AROS64-v1: x86_64 with ABIv1, the AROS of the current sources
+    (nightly builds, AROS.games);
+  - AROS-aarch64: the native AROS on the Raspberry Pi, built before
+    24 November 2026 (I tried it on a Pi 400);
+  - AROS-aarch64-new: the native AROS on the Raspberry Pi, built on
+    24 November 2026 or later;
+  - AROS-i386: the 32-bit AROS with ABI v0, as in AROS One x86.
+
+WHICH ARM PACKAGE? In a Shell, type: Version exec.library FULL
+The date in brackets is the day the system was built, for example
+(12/13/26) for 13 December 2026. Built before 24 November 2026: take
+AROS-aarch64. On that day or later: AROS-aarch64-new. AROS changed a
+system structure on that day, and a program built for one side
+crashes on the other.
 
 TO INSTALL: double-click the Install icon. It recognises the system,
 proposes the matching build, and puts everything where it belongs,
@@ -174,7 +187,15 @@ Installer cannot copy files, Install does the work itself after one
 question. Updating is installing again: no reboot needed, except that
 on the Raspberry Pi a new library takes over at the next boot.
 
-The preferences window and the commodity now speak Italian, German,
+0.61 is a release for AROS only. It adds the two archives for the
+AROS of the current sources, AROS64-v1 and AROS-aarch64-new, and
+EdgeSnap can now live in a drawer of its own, as AROS's package
+manager (apkg, PkgManager) installs it: when there is no
+SYS:Prefs/EdgeSnap, Exchange's Show and the popkey open the
+EdgeSnapPrefs beside the commodity. On AmigaOS 4 and MorphOS 0.6 is
+still the current version.
+
+Since 0.6, the preferences window and the commodity speak Italian, German,
 French and Spanish when the system does, as set in the Locale
 preferences, and English otherwise: the installer puts one catalog per
 language into LOCALE:Catalogs, on MorphOS into MOSSYS:Locale/Catalogs.

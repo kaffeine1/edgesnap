@@ -17,14 +17,30 @@
 
 AROS_TOOLCHAIN ?= /srv/codex-aros/src/toolchain-core-aarch64/bin
 CC := $(AROS_TOOLCHAIN)/aarch64-aros-gcc
+# SYSROOT picks another SDK than the driver's own. On 2026-11-23 AROS took
+# tc_SpinLock out of struct Task on its SMP ports, the Raspberry Pi among
+# them, and every struct Process field after it moved: a program built
+# on the older headers stops with a Software Failure on an AROS built
+# since 2026-11-24, and one built on the new headers writes into the
+# wrong fields of an older one. So there are two ARM builds:
+# scripts/build-aros-aarch64.sh new passes the sysroot of a current AROS
+# and OUT=build/aros-arm64-new.
+SYSROOT ?=
+ifeq ($(SYSROOT),)
 SDK_ROOT := $(shell $(CC) -print-sysroot)
+else
+SDK_ROOT := $(SYSROOT)
+endif
 SDK_GCC_ROOT ?= $(AROS_TOOLCHAIN)/lib/gcc/aarch64-aros/6.5.0
 
 CFLAGS ?= -Wall -Wextra -O2
 override CFLAGS += -ffixed-x18 -fno-common -fno-asynchronous-unwind-tables \
 	-fno-unwind-tables -D__AROS__ -Icore -Iinclude -Ilibrary -Iprefs
+ifneq ($(SYSROOT),)
+override CFLAGS += --sysroot=$(SYSROOT)
+endif
 
-OUT := build/aros-aarch64
+OUT ?= build/aros-aarch64
 GEN := $(OUT)/gen
 GENMODULE ?= genmodule
 
