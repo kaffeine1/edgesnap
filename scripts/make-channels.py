@@ -105,6 +105,12 @@ AROS_REPLACES_ARCHIVES_I386 = "utility/workbench/edgesnap.i386-aros.lha"
 # their own path and FileID like the others.
 AROS_REPLACES_ARCHIVES_X64V1 = None
 AROS_REPLACES_ARCHIVES_ARMNEW = None
+# Their entries as published on 2026-12-17; from the next release on,
+# replace them like the others (the paths above become
+# "utility/workbench/edgesnap.x86_64-aros.lha" and
+# "utility/workbench/edgesnap-new.aarch64-aros.lha").
+AROS_ARCHIVES_FILEID_X64V1 = 3698  # x86_64 ABIv1, 0.61, checked 2026-12-18
+AROS_ARCHIVES_FILEID_ARMNEW = 3699  # aarch64 from 2026-11-24, 0.61, checked 2026-12-18
 # What the AROS Archives script sends for THIS release, archive and the
 # tail of the submit URL ("&replace=<FileID>&mode=go" replaces an entry,
 # "&mode=go" alone makes a new one). 0.61 is for AROS only and adds the
