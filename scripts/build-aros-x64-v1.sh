@@ -33,7 +33,7 @@ docker run -i --rm -v "$VOLUME:/w" "$IMAGE" bash -c "
     tar -xf - -C \"\$src\"
     cd \"\$src\"
     make -f Makefile.aros-x86_64 AROS_TOOLCHAIN='$TOOLS/crosstools' \
-        GENMODULE='$TOOLS/genmodule' AROS_ELF_ABIVERSION= \
+        GENMODULE='$TOOLS/genmodule' \
         OUT=build/aros-x86_64-v1 clean all >&2
     tar -C build/aros-x86_64-v1 -cf - edgesnap.library EdgeSnap \
         EdgeSnapPrefs esnaptest sidebyside
