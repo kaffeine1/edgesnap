@@ -208,6 +208,19 @@ struct Library *EdgeSnapBase;
 #define ES_CALL(fn) fn
 #endif
 
+/*
+ * The version of the engine we talk to. With the library it is the one
+ * in LIBS:, read from its base once it is open; with the body linked in
+ * it is the body's own, fixed when the commodity is built.
+ */
+#if defined(ES_STATIC_CORE)
+#define ES_LIB_VER ES_API_VERSION
+#define ES_LIB_REV ES_STATIC_REVISION
+#else
+#define ES_LIB_VER (EdgeSnapBase->lib_Version)
+#define ES_LIB_REV (EdgeSnapBase->lib_Revision)
+#endif
+
 static ULONG g_client_id;     /* our registration with the library (2.10) */
 
 /* ---------------------------------------------------------------- tuning */
@@ -3048,7 +3061,7 @@ static void spike_engine_step(void)
 
         seen_dx += dx;
         seen_dy += dy;
-        if ((dx != 0 || dy != 0) && EdgeSnapBase->lib_Revision >= 7) {
+        if ((dx != 0 || dy != 0) && ES_LIB_REV >= 7) {
             ES_CALL(ESnap_FeedMotion)(dx, dy);
         }
     }
@@ -3315,7 +3328,7 @@ static int spike_open_edgesnap(void)
      * replaced the commodity but kept a same-version library crashed
      * on the first seam drag (2026-09-02).
      */
-    if (EdgeSnapBase->lib_Revision < ES_LIB_MIN_REVISION) {
+    if (ES_LIB_REV < ES_LIB_MIN_REVISION) {
         spike_fatal(ES_N("edgesnap.library is older than this EdgeSnap "
                          "needs.\n\nInstall the package again: the library "
                          "in LIBS: must be replaced along with the "
@@ -3343,7 +3356,7 @@ static int spike_open_edgesnap(void)
      * ESnap_Enable cannot switch us off. An older library has no
      * roles and behaves as it always did.
      */
-    if (EdgeSnapBase->lib_Revision >= 10) {
+    if (ES_LIB_REV >= 10) {
         LONG rc = ES_CALL(ESnap_RegisterClient)("EdgeSnap", ES_CL_ENGINE,
                                                 &g_client_id);
         if (rc != ES_OK) {
@@ -3391,7 +3404,7 @@ static void spike_push_config(void)
      * LIBS: refuses them, and every other tag of the call with them,
      * so it gets the band it had as its default.
      */
-    if (corner_div < 2 && EdgeSnapBase->lib_Revision < 19) {
+    if (corner_div < 2 && ES_LIB_REV < 19) {
         corner_div = 4;
     }
     tags[n].ti_Tag = ES_OPT_EdgePx;
@@ -3929,7 +3942,7 @@ static void spike_sel_open(void)
     }
     g_sel.target = target;
     g_sel.serial = 0;
-    if (EdgeSnapBase->lib_Revision >= 6) {
+    if (ES_LIB_REV >= 6) {
         ULONG serial = 0;
 
         if (ES_CALL(ESnap_QueryWindowSerial)(target, &serial) == ES_OK) {
@@ -4626,8 +4639,8 @@ static LONG spike_rexx_command(const char *line, char *result, int size,
         char text[64];
 
         sprintf(text, "EdgeSnap %s library %ld.%ld", ES_VERSION,
-                (long)EdgeSnapBase->lib_Version,
-                (long)EdgeSnapBase->lib_Revision);
+                (long)ES_LIB_VER,
+                (long)ES_LIB_REV);
         strncpy(result, text, (size_t)(size - 1));
         result[size - 1] = '\0';
         return RC_OK;
@@ -4859,14 +4872,14 @@ int main(int argc, char **argv)
     /* The centre is a zone the library learned in 2.9. An older one in
      * LIBS: answers BAD_ARGS, and the width cycle taught us that a
      * refusal nobody explains costs an evening. */
-    if (EdgeSnapBase->lib_Revision < 9) {
+    if (ES_LIB_REV < 9) {
         spike_out("edgesnap: the library in LIBS: is older than 2.9, "
                   "so %s (centre) will be refused.\n",
                   g_keys.key[ES_HK_CENTRE][0] != '\0' ?
                   g_keys.key[ES_HK_CENTRE] : "none");
     }
     /* PUSHPX reaches the engine from 2.26; an older library keeps 24 */
-    if (EdgeSnapBase->lib_Revision < 26 && g_cfg.engine.push_px != 24) {
+    if (ES_LIB_REV < 26 && g_cfg.engine.push_px != 24) {
         spike_out("edgesnap: the library in LIBS: is older than 2.26, "
                   "so PUSHPX=%d is ignored and the push stays 24 px.\n",
                   g_cfg.engine.push_px);

@@ -19,6 +19,14 @@
 
 #include "edgesnap_body.h"
 
+/*
+ * The revision of the body linked in: what a client of the library
+ * would read from lib_Revision. Keep it with ES_LIB_REVISION in
+ * library/os4 and library/morphos and the version line of
+ * library/aros/edgesnap.conf.
+ */
+#define ES_STATIC_REVISION 28
+
 #define ESnap_QueryCapabilities esb_query_capabilities
 #define ESnap_SnapWindow        esb_snap_window
 #define ESnap_UnsnapWindow      esb_unsnap_window

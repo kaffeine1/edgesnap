@@ -48,8 +48,22 @@ LIB_SRC := library/aros/edgesnap_library.c library/edgesnap_body.c \
 	core/zones.c core/panels.c core/engine.c core/registry.c \
 	core/config.c core/gutter.c core/divtokens.c
 LIB_GEN := $(GEN)/edgesnap_start.c $(GEN)/edgesnap_end.c
+# The commodity. STATIC=1, the default from 0.62, links the engine in
+# privately (the body and the core, called directly through
+# library/edgesnap_static.h): no edgesnap.library, nothing in LIBS:.
+# STATIC=0 builds it as a client of the library, as on OS4 and MorphOS.
+STATIC ?= 1
 CX_SRC := commodity/edgesnap_cx.c core/config.c core/panels.c core/zones.c \
 	core/engine.c prefs/es_locale.c
+ifeq ($(STATIC),1)
+CX_SRC += library/edgesnap_body.c core/registry.c core/gutter.c \
+	core/divtokens.c
+CX_FLAGS := -DES_STATIC_CORE
+CX_DEPS :=
+else
+CX_FLAGS := -I"$(GEN)/include"
+CX_DEPS := $(GEN)/edgesnap_start.c
+endif
 PREFS_SRC := prefs/morphos/edgesnap_prefs.c prefs/prefs_io.c \
 	core/config.c core/engine.c core/zones.c core/panels.c \
 	prefs/offscreen_sys.c core/offscreen.c prefs/support.c prefs/es_locale.c
@@ -87,8 +101,8 @@ $(OUT)/edgesnap.library: $(GEN)/edgesnap_start.c $(LIB_SRC)
 		-Wl,--undefined=EdgeSnap_1_EdgeSnap_OpenLib $(MODULE_LIBS)
 	@strings "$@" | grep -F '$$VER: ' | head -1
 
-$(OUT)/EdgeSnap: $(CX_SRC) $(GEN)/edgesnap_start.c
-	$(call aros-link,-I"$(GEN)/include",$(CX_SRC))
+$(OUT)/EdgeSnap: $(CX_SRC) $(CX_DEPS)
+	$(call aros-link,$(CX_FLAGS),$(CX_SRC))
 
 $(OUT)/esnaptest: tools/esnaptest.c $(GEN)/edgesnap_start.c
 	$(call aros-link,-I"$(GEN)/include",tools/esnaptest.c)

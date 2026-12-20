@@ -8,9 +8,10 @@
 #   edgesnap.library  the body and the portable core behind the AROS
 #                     library ABI, generated from library/aros/edgesnap.conf
 #                     by genmodule (GENMODULE points at the bench's tool)
-#   EdgeSnap          the commodity, a client of the library as on the
-#                     other two systems (-DES_STATIC_CORE still links the
-#                     core in, for a build with no library at hand)
+#   EdgeSnap          the commodity, with the engine linked in (STATIC=1,
+#                     the default): it needs no edgesnap.library. With
+#                     STATIC=0 it is a client of the library, as on the
+#                     other two systems
 #   EdgeSnapPrefs     the preferences window on Zune, from the MUI source
 #
 # Own code is C89-style; no -std= forced, the SDK headers decide.
@@ -59,11 +60,22 @@ LIB_SRC := library/aros/edgesnap_library.c library/edgesnap_body.c \
 	core/zones.c core/panels.c core/engine.c core/registry.c \
 	core/config.c core/gutter.c core/divtokens.c
 LIB_GEN := $(GEN)/edgesnap_start.c $(GEN)/edgesnap_end.c
-# The commodity is a CLIENT of the library, as on the other two systems:
-# it keeps only what a frontend needs of the core (settings, panel
-# classification for the dump, zone names for the log).
+# The commodity. STATIC=1, the default from 0.62, links the engine in
+# privately (the body and the core, called directly through
+# library/edgesnap_static.h): no edgesnap.library, nothing in LIBS:.
+# STATIC=0 builds it as a client of the library, as on OS4 and MorphOS.
+STATIC ?= 1
 CX_SRC := commodity/edgesnap_cx.c core/config.c core/panels.c core/zones.c \
 	core/engine.c prefs/es_locale.c
+ifeq ($(STATIC),1)
+CX_SRC += library/edgesnap_body.c core/registry.c core/gutter.c \
+	core/divtokens.c
+CX_FLAGS := -DES_STATIC_CORE
+CX_DEPS :=
+else
+CX_FLAGS := -I"$(GEN)/include"
+CX_DEPS := $(GEN)/edgesnap_start.c
+endif
 PREFS_SRC := prefs/morphos/edgesnap_prefs.c prefs/prefs_io.c \
 	core/config.c core/engine.c core/zones.c core/panels.c \
 	prefs/offscreen_sys.c core/offscreen.c prefs/support.c prefs/es_locale.c
@@ -112,8 +124,8 @@ $(OUT)/edgesnap.library: $(GEN)/edgesnap_start.c $(LIB_SRC)
 	$(call aros-abi)
 	@strings "$@" | grep -F '$$VER: ' | head -1
 
-$(OUT)/EdgeSnap: $(CX_SRC) $(GEN)/edgesnap_start.c
-	$(call aros-link,-I"$(GEN)/include",$(CX_SRC))
+$(OUT)/EdgeSnap: $(CX_SRC) $(CX_DEPS)
+	$(call aros-link,$(CX_FLAGS),$(CX_SRC))
 
 # The worked example of a second client: the same calls a tiler or a
 # shell command would make, through the generated headers.
