@@ -22,7 +22,7 @@ SDK_GCC_ROOT ?= $(AROS_TOOLCHAIN)/lib/gcc/i386-aros/6.5.0
 CFLAGS ?= -Wall -Wextra -O2
 override CFLAGS += --sysroot="$(SDK_ROOT)" -fno-common \
 	-fno-asynchronous-unwind-tables -fno-unwind-tables \
-	-D__AROS__ -Icore -Iinclude -Ilibrary -Iprefs
+	-D__AROS__ -DES_PREFS_IFF -Icore -Iinclude -Ilibrary -Iprefs
 
 OUT := build/aros-i386
 GEN := $(OUT)/gen
@@ -37,7 +37,7 @@ LIB_GEN := $(GEN)/edgesnap_start.c $(GEN)/edgesnap_end.c
 # STATIC=0 builds it as a client of the library, as on OS4 and MorphOS.
 STATIC ?= 1
 CX_SRC := commodity/edgesnap_cx.c core/config.c core/cxopt.c core/panels.c \
-	core/zones.c core/engine.c prefs/es_locale.c
+	core/zones.c core/engine.c prefs/es_locale.c core/prefsiff.c
 ifeq ($(STATIC),1)
 CX_SRC += library/edgesnap_body.c core/registry.c core/gutter.c \
 	core/divtokens.c
@@ -49,7 +49,8 @@ CX_DEPS := $(GEN)/edgesnap_start.c
 endif
 PREFS_SRC := prefs/morphos/edgesnap_prefs.c prefs/prefs_io.c \
 	core/config.c core/engine.c core/zones.c core/panels.c \
-	prefs/offscreen_sys.c core/offscreen.c prefs/support.c prefs/es_locale.c
+	prefs/offscreen_sys.c core/offscreen.c prefs/support.c prefs/es_locale.c \
+	core/prefsiff.c
 
 # A module links without the program startup and without a C runtime.
 MODULE_LDFLAGS ?= -nostartfiles -nostdlib -L"$(SDK_ROOT)/lib" -L"$(SDK_GCC_ROOT)"

@@ -10,7 +10,8 @@ BUILD ?= build/host
 
 TESTS := $(BUILD)/zones_test $(BUILD)/engine_test $(BUILD)/registry_test \
          $(BUILD)/panels_test $(BUILD)/config_test $(BUILD)/gutter_test \
-         $(BUILD)/offscreen_test $(BUILD)/divtokens_test $(BUILD)/cxopt_test
+         $(BUILD)/offscreen_test $(BUILD)/divtokens_test $(BUILD)/cxopt_test \
+         $(BUILD)/prefsiff_test
 
 .PHONY: all test clean autodoc
 
@@ -56,6 +57,10 @@ $(BUILD)/cxopt_test: core/cxopt.c core/cxopt_test.c core/cxopt.h
 	mkdir -p "$(BUILD)"
 	$(CC) $(CFLAGS) -o "$@" core/cxopt.c core/cxopt_test.c
 
+$(BUILD)/prefsiff_test: core/prefsiff.c core/prefsiff_test.c core/prefsiff.h
+	mkdir -p "$(BUILD)"
+	$(CC) $(CFLAGS) -o "$@" core/prefsiff.c core/prefsiff_test.c
+
 test: $(TESTS)
 	./$(BUILD)/zones_test
 	./$(BUILD)/engine_test
@@ -66,6 +71,7 @@ test: $(TESTS)
 	./$(BUILD)/offscreen_test
 	./$(BUILD)/divtokens_test
 	./$(BUILD)/cxopt_test
+	./$(BUILD)/prefsiff_test
 	python3 scripts/make-autodoc.py --check
 
 clean:

@@ -86,6 +86,9 @@
 #include "registry.h"
 #include "config.h"
 #include "cxopt.h"
+#if defined(ES_PREFS_IFF)
+#include "prefsiff.h"
+#endif
 #include "edgesnap_version.h"
 #include "../prefs/es_locale.h"
 
@@ -624,6 +627,63 @@ static void spike_config_line(const char *line, const char *src)
     }
 }
 
+#if defined(ES_PREFS_IFF)
+/*
+ * AROS: the file is a FORM PREF around the settings lines, as the
+ * preferences window saves it (core/prefsiff.h), or the old plain text
+ * - the installer's template, an editor, an earlier EdgeSnap. Read
+ * whole, then split into lines; a line longer than the buffer is cut.
+ * An IFF file of someone else's counts as no file, so the archived
+ * copy is tried next, as the preferences window does.
+ */
+static char g_prefs_file[4096 + ES_PREFS_IFF_OVERHEAD];
+
+static int spike_config_load_file(const char *path)
+{
+    BPTR fh;
+    LONG got;
+    const char *text;
+    char line[160];
+    int len, at, n;
+
+    fh = Open((STRPTR)path, MODE_OLDFILE);
+    if (!fh) {
+        return 0;
+    }
+    got = Read(fh, g_prefs_file, (LONG)sizeof(g_prefs_file));
+    Close(fh);
+    if (got <= 0) {
+        return 1;
+    }
+    if (got == (LONG)sizeof(g_prefs_file)) {
+        /* The preferences window reads no more either. */
+        spike_out("edgesnap: %s: longer than %ld bytes, the rest is "
+                  "ignored\n", path, (long)got);
+    }
+    text = es_prefs_iff_text(g_prefs_file, (int)got, &len);
+    if (text == NULL) {
+        spike_out("edgesnap: %s: no EdgeSnap settings in this IFF file\n",
+                  path);
+        return 0;
+    }
+    n = 0;
+    for (at = 0; at < len; at++) {
+        if (n < (int)sizeof(line) - 1) {
+            line[n++] = text[at];
+        }
+        if (text[at] == '\n') {
+            line[n] = '\0';
+            spike_config_line(line, path);
+            n = 0;
+        }
+    }
+    if (n > 0) {
+        line[n] = '\0';
+        spike_config_line(line, path);
+    }
+    return 1;
+}
+#else
 static int spike_config_load_file(const char *path)
 {
     BPTR fh;
@@ -639,6 +699,7 @@ static int spike_config_load_file(const char *path)
     Close(fh);
     return 1;
 }
+#endif
 
 /*
  * Started from Workbench - which is how it runs when installed in

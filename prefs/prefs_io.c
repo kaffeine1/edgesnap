@@ -18,6 +18,9 @@
 #include <string.h>
 
 #include "prefs_io.h"
+#if defined(ES_PREFS_IFF)
+#include "prefsiff.h"
+#endif
 
 #define ESP_BUF 4096
 
@@ -28,6 +31,11 @@
  */
 static char esp_buf[ESP_BUF];
 static char esp_line[256];
+#if defined(ES_PREFS_IFF)
+/* On AROS the file is a FORM PREF around the text (core/prefsiff.h):
+ * the file as it is on disk, read or about to be written. */
+static char esp_file[ESP_BUF + ES_PREFS_IFF_OVERHEAD];
+#endif
 
 static int esp_read_file(const char *name, ESConfig *cfg, ESHotkeys *keys)
 {
@@ -43,11 +51,34 @@ static int esp_read_file(const char *name, ESConfig *cfg, ESHotkeys *keys)
     if (file == 0) {
         return 0;
     }
+#if defined(ES_PREFS_IFF)
+    {
+        const char *text;
+        int len;
+
+        got = Read(file, esp_file, (LONG)sizeof(esp_file));
+        Close(file);
+        if (got <= 0) {
+            return 0;
+        }
+        /* IFF or the old plain text: the settings lines either way. */
+        text = es_prefs_iff_text(esp_file, (int)got, &len);
+        if (text == NULL || len <= 0) {
+            return 0;
+        }
+        if (len > ESP_BUF - 1) {
+            len = ESP_BUF - 1;
+        }
+        memcpy(buf, text, (size_t)len);
+        got = len;
+    }
+#else
     got = Read(file, buf, (LONG)ESP_BUF - 1);
     Close(file);
     if (got <= 0) {
         return 0;
     }
+#endif
     buf[got] = '\0';
 
     /* One line at a time, exactly as the commodity reads it: a bad
@@ -104,6 +135,13 @@ int esp_store(const ESConfig *cfg, const ESHotkeys *keys, int permanent)
     if (len <= 0 || len >= ESP_BUF) {
         return 0;
     }
+#if defined(ES_PREFS_IFF)
+    len = es_prefs_iff_wrap(buf, len, esp_file, (int)sizeof(esp_file));
+    if (len <= 0) {
+        return 0;
+    }
+    buf = esp_file;
+#endif
     /*
      * ENV: last. If both are written, the archived copy is on disk
      * before the live one appears - and the live one is what the

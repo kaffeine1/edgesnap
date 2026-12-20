@@ -324,7 +324,9 @@ which helps when something does not behave as expected.
 
 Settings are re-read while it runs: whatever writes
 @{b}ENV:EdgeSnap.prefs@{ub} (the preferences window, an editor, a
-script) is noticed at once.
+script) is noticed at once. On AROS the preferences window saves the
+file as IFF, the way AROS keeps its own preferences; a plain text file,
+such as the commented template, is read just the same.
 
 @endnode
 
