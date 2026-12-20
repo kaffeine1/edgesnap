@@ -250,6 +250,12 @@ The four quarter actions have no key until you give them one:
 as Exchange's @{b}Show@{ub} does; it has no key by default. Asking
 again brings the window already open to the front.
 
+@{b}CX_PRIORITY@{ub} is the commodity's priority, as for any other
+commodity: a whole number from -128 to 127, 0 when it is not set. The
+commodity with the higher priority sees the mouse and the keys first.
+It goes in the icon's tooltypes or on the command line; the
+preferences window does not show it.
+
 The preferences window checks every key before it saves, and refuses
 two actions on the same key even when the qualifiers are written in
 another order. The commodity skips a bad or duplicate key and says so

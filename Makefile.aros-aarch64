@@ -53,8 +53,8 @@ LIB_GEN := $(GEN)/edgesnap_start.c $(GEN)/edgesnap_end.c
 # library/edgesnap_static.h): no edgesnap.library, nothing in LIBS:.
 # STATIC=0 builds it as a client of the library, as on OS4 and MorphOS.
 STATIC ?= 1
-CX_SRC := commodity/edgesnap_cx.c core/config.c core/panels.c core/zones.c \
-	core/engine.c prefs/es_locale.c
+CX_SRC := commodity/edgesnap_cx.c core/config.c core/cxopt.c core/panels.c \
+	core/zones.c core/engine.c prefs/es_locale.c
 ifeq ($(STATIC),1)
 CX_SRC += library/edgesnap_body.c core/registry.c core/gutter.c \
 	core/divtokens.c

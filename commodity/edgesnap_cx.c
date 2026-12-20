@@ -85,6 +85,7 @@
 #include "engine.h"
 #include "registry.h"
 #include "config.h"
+#include "cxopt.h"
 #include "edgesnap_version.h"
 #include "../prefs/es_locale.h"
 
@@ -586,6 +587,9 @@ static void spike_out(const char *fmt, ...)
 static ESConfig g_cfg;
 static ESHotkeys g_keys;
 static CxObj *g_broker;   /* ours, once CxBroker has given it */
+/* CX_PRIORITY: the broker's priority, from the same places as the
+ * settings (see core/cxopt.h). Only the commodity knows about it. */
+static int g_cx_pri = ES_CX_PRI_DEFAULT;
 static struct MsgPort *g_hotkey_port;
 static CxObj *g_hotkey_filter[ES_HOTKEY_COUNT];
 
@@ -603,8 +607,16 @@ static char **g_argv;
 
 static void spike_config_line(const char *line, const char *src)
 {
-    int rc = es_prefs_line(&g_cfg, &g_keys, line);
+    int rc = es_cx_priority_line(line, &g_cx_pri);
 
+    if (rc < 0) {
+        spike_out("edgesnap: %s: bad value: %s\n", src, line);
+        return;
+    }
+    if (rc > 0) {
+        return;
+    }
+    rc = es_prefs_line(&g_cfg, &g_keys, line);
     if (rc == ES_ERR_UNSUPPORTED) {
         spike_out("edgesnap: %s: unknown setting: %s\n", src, line);
     } else if (rc != ES_OK) {
@@ -722,6 +734,7 @@ static void spike_config_load(int argc, char **argv)
     g_argc = argc;
     g_argv = argv;
 
+    g_cx_pri = ES_CX_PRI_DEFAULT;
     es_config_defaults(&g_cfg);
     es_hotkeys_defaults(&g_keys);
     if (!spike_config_load_file(ES_PREFS_ENV)) {
@@ -3471,7 +3484,12 @@ static const char *spike_corner_words(void)
  */
 static void spike_config_reload(void)
 {
+    int old_pri = g_cx_pri;
+
     spike_config_load(g_argc, g_argv);
+    if (g_broker != NULL && g_cx_pri != old_pri) {
+        SetCxObjPri(g_broker, (LONG)g_cx_pri);
+    }
     spike_push_config();
     spike_hotkeys_rebuild();
     spike_out("edgesnap: preferences reloaded: zones %04x, edge %d px, "
@@ -4778,7 +4796,7 @@ int main(int argc, char **argv)
     nb.nb_Descr = (STRPTR)ES_T("Drag windows to the edges to tile them");
     nb.nb_Unique = NBU_UNIQUE | NBU_NOTIFY;
     nb.nb_Flags = COF_SHOW_HIDE;
-    nb.nb_Pri = 0;
+    nb.nb_Pri = (BYTE)g_cx_pri;
     nb.nb_Port = port;
 
     if (g_quit_mode) {
@@ -4902,6 +4920,10 @@ int main(int argc, char **argv)
     spike_out("edgesnap:        drag restore %s\n",
            g_cfg.drag_restore ? "on" : "off");
     spike_out("edgesnap:        (file: " ES_PREFS_ENV ")\n");
+    if (g_cx_pri != ES_CX_PRI_DEFAULT) {
+        spike_out("edgesnap: commodity priority %d (CX_PRIORITY)\n",
+                  g_cx_pri);
+    }
     if (spike_rexx_open()) {
         rexx_mask = 1UL << g_rexx_port->mp_SigBit;
         spike_out("edgesnap: ARexx port " ES_REXX_PORT "\n");

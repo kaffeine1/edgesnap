@@ -13,7 +13,7 @@ TARGET ?= build/morphos/EdgeSnap
 # edgesnap.library. It keeps only what a frontend needs -
 # zone names for its log, and the preferences parser.
 SRC := commodity/edgesnap_cx.c core/zones.c core/panels.c core/engine.c \
-       core/config.c prefs/es_locale.c
+       core/config.c core/cxopt.c prefs/es_locale.c
 
 .PHONY: all clean
 
