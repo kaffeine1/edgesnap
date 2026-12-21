@@ -28,7 +28,7 @@ endif
 CFLAGS ?= -Wall -Wextra -O2
 CFLAGS += -mcmodel=large -fno-asynchronous-unwind-tables -fno-unwind-tables \
 	-fno-reorder-blocks-and-partition -D__AROS__ -DES_PREFS_IFF \
-	-Icore -Iinclude -Ilibrary -Iprefs
+	-DES_QUIT_BROKER -Icore -Iinclude -Ilibrary -Iprefs
 
 SDK_GCC_ROOT ?= $(AROS_TOOLCHAIN)/lib/gcc/x86_64-aros/10.5.0
 ifneq ($(AROS_SDK_ROOT),)

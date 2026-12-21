@@ -610,6 +610,14 @@ Verified on AmigaOS 4:
     C:EdgeSnap QUIT   -> asked the running EdgeSnap to quit
     C:EdgeSnap QUIT   -> EdgeSnap was not running
 
+The AROS builds (`ES_QUIT_BROKER`, set only in the AROS Makefiles) need
+no note. AROS's commodities.library has `BrokerCommand()` in its public
+interface, so `QUIT` names the broker and hands it `CXCMD_KILL`, the
+message Exchange sends when the user removes a commodity there, and
+never registers a broker of its own. Nothing is written to `ENV:`. The
+three lines above read the same, and a plain second launch is still
+refused. Verified on AROS x86_64 (ABIv1).
+
 ## Deployment: always-on without user intervention
 
 A commodity has to run, but the user must never start it. On AmigaOS 4

@@ -22,7 +22,8 @@ SDK_GCC_ROOT ?= $(AROS_TOOLCHAIN)/lib/gcc/i386-aros/6.5.0
 CFLAGS ?= -Wall -Wextra -O2
 override CFLAGS += --sysroot="$(SDK_ROOT)" -fno-common \
 	-fno-asynchronous-unwind-tables -fno-unwind-tables \
-	-D__AROS__ -DES_PREFS_IFF -Icore -Iinclude -Ilibrary -Iprefs
+	-D__AROS__ -DES_PREFS_IFF -DES_QUIT_BROKER -Icore -Iinclude -Ilibrary \
+	-Iprefs
 
 OUT := build/aros-i386
 GEN := $(OUT)/gen

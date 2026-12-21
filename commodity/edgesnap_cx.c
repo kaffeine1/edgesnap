@@ -480,6 +480,7 @@ static int g_quit_mode;   /* QUIT argument: stop a running instance */
  * silently disable EdgeSnap. So the asking instance leaves a note in
  * ENV: first, and the running one quits only if it finds it.
  */
+#if !defined(ES_QUIT_BROKER)
 #define ES_QUIT_VAR "EdgeSnap.quit"
 
 static int spike_quit_requested(void)
@@ -493,6 +494,15 @@ static int spike_quit_requested(void)
     DeleteVar((STRPTR)ES_QUIT_VAR, GVF_GLOBAL_ONLY);
     return 1;
 }
+#endif /* !ES_QUIT_BROKER */
+
+/*
+ * ES_QUIT_BROKER (the AROS builds): no note in ENV: at all. AROS's
+ * commodities.library has BrokerCommand() in its public interface, so
+ * QUIT names the running broker and hands it CXCMD_KILL - the same
+ * message Exchange sends when the user removes it there. Nothing is
+ * left behind, and nothing depends on ENV: being writable.
+ */
 static int g_quiet;
 
 /* --------------------------------------------------- non-blocking log */
@@ -4827,6 +4837,20 @@ int main(int argc, char **argv)
     /* Exchange's line and the requesters in the user's language. */
     es_locale_open();
 
+#if defined(ES_QUIT_BROKER)
+    if (g_quit_mode) {
+        /* 0 when the broker was found and told; negative when there is
+         * no broker by that name (or, never for us, no port or memory). */
+        if ((LONG)BrokerCommand((STRPTR)"EdgeSnap", CXCMD_KILL) == 0) {
+            spike_out("edgesnap: asked the running EdgeSnap to quit\n");
+        } else {
+            spike_out("edgesnap: EdgeSnap was not running\n");
+        }
+        rc = RETURN_OK;
+        goto out;
+    }
+#endif
+
     port = CreateMsgPort();
     if (port == NULL) {
         goto out;
@@ -4860,6 +4884,7 @@ int main(int argc, char **argv)
     nb.nb_Pri = (BYTE)g_cx_pri;
     nb.nb_Port = port;
 
+#if !defined(ES_QUIT_BROKER)
     if (g_quit_mode) {
         /* The note has to be in place before we knock. */
         SetVar((STRPTR)ES_QUIT_VAR, (STRPTR)"1", -1, GVF_GLOBAL_ONLY);
@@ -4887,6 +4912,9 @@ int main(int argc, char **argv)
         rc = RETURN_OK;
         goto out;
     }
+#else
+    broker = CxBroker(&nb, &broker_err);
+#endif
 
     if (broker == NULL) {
         if (broker_err != CBERR_DUP) {
@@ -5042,10 +5070,12 @@ int main(int argc, char **argv)
                         /* Another instance tried to start. Only "QUIT"
                          * means stop; a plain second launch just gets
                          * refused, and we carry on. */
+#if !defined(ES_QUIT_BROKER)
                         if (spike_quit_requested()) {
                             spike_out("edgesnap: asked to quit\n");
                             running = 0;
                         }
+#endif
                         break;
                     case CXCMD_APPEAR:
                         spike_open_prefs();

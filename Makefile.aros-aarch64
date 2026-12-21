@@ -35,8 +35,8 @@ SDK_GCC_ROOT ?= $(AROS_TOOLCHAIN)/lib/gcc/aarch64-aros/6.5.0
 
 CFLAGS ?= -Wall -Wextra -O2
 override CFLAGS += -ffixed-x18 -fno-common -fno-asynchronous-unwind-tables \
-	-fno-unwind-tables -D__AROS__ -DES_PREFS_IFF -Icore -Iinclude -Ilibrary \
-	-Iprefs
+	-fno-unwind-tables -D__AROS__ -DES_PREFS_IFF -DES_QUIT_BROKER \
+	-Icore -Iinclude -Ilibrary -Iprefs
 ifneq ($(SYSROOT),)
 override CFLAGS += --sysroot=$(SYSROOT)
 endif
