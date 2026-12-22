@@ -73,10 +73,10 @@
 ; sat under the button that closes it (2026-09-25).
 (set #done-head
   (cat "EdgeSnap " #app-version " is installed.\n\n"
-       "Where it went:\n"
-       "    LIBS:edgesnap.library\n"))
-; the commodity's own place and how it starts differ on AROS: see
-; #cmd-path and #startup-line, put together at the exit below
+       "Where it went:\n"))
+; the library's line, the commodity's own place and how it starts
+; differ on AROS: see #lib-line, #cmd-path and #startup-line, put
+; together at the exit below
 (set #done-mid
   (cat "    SYS:Prefs/EdgeSnap\n"))
 
@@ -127,7 +127,7 @@
       (if (exists "ENV:EdgeSnapARM")
           (set #detected 3)
           (if (not (exists "ENV:EdgeSnapX86"))
-              (if (exists "aarch64/edgesnap.library")
+              (if (exists "aarch64/EdgeSnap")
                   (set #detected 3))))
     )
     (if (exists "MOSSYS:" (noreq))
@@ -145,6 +145,13 @@
 (set #aros 0)
 (if (> #system 1)
     (set #aros 1))
+
+; On AROS the commodity has the engine linked in: no library in the
+; package, nothing for LIBS:. One that an older EdgeSnap put there is
+; left alone, since another program may be using it.
+(set #lib-line "    LIBS:edgesnap.library\n")
+(if (= #aros 1)
+    (set #lib-line ""))
 
 ; Where the commodity lives and how it starts. On AmigaOS 4 and MorphOS
 ; it goes to C: with one line in S:User-Startup. On AROS a Run from
@@ -175,13 +182,11 @@
     ))
 (if (= #system 2)
     (
-      (set #libsrc "aros64/edgesnap.library")
       (set #cmdsrc "aros64/EdgeSnap")
       (set #prefssrc "aros64/EdgeSnapPrefs")
     ))
 (if (= #system 3)
     (
-      (set #libsrc "aarch64/edgesnap.library")
       (set #cmdsrc "aarch64/EdgeSnap")
       (set #prefssrc "aarch64/EdgeSnapPrefs")
     ))
@@ -215,8 +220,9 @@
                       " ..."))
 
 ; Each AROS processor has its own archive: the one for the other
-; processor carries no files for the system chosen here.
-(if (not (exists #libsrc))
+; processor carries no files for the system chosen here. The commodity
+; is the file every one of them has.
+(if (not (exists #cmdsrc))
     (abort (cat "This package has no EdgeSnap for the system you chose.\n\n"
                 "AmigaOS 4 and MorphOS share one archive; AROS has one for "
                 "x86_64 and one for aarch64 (Raspberry Pi). Download the "
@@ -230,18 +236,20 @@
 ; cannot replace what it put there itself. So: unlock what is already
 ; installed before replacing it, and leave everything we install in a
 ; state the next update can overwrite.
-(if (exists "LIBS:edgesnap.library")
-    (protect "LIBS:edgesnap.library" "+rwed"))
-
-; --- the library ----------------------------------------------------
-(copylib
-  (prompt #lib-prompt)
-  (help #lib-help)
-  (source #libsrc)
-  (dest "LIBS:")
-  (confirm))
-
-(protect "LIBS:edgesnap.library" "+rwed")
+;
+; --- the library (AmigaOS 4 and MorphOS) ----------------------------
+(if (= #aros 0)
+    (
+      (if (exists "LIBS:edgesnap.library")
+          (protect "LIBS:edgesnap.library" "+rwed"))
+      (copylib
+        (prompt #lib-prompt)
+        (help #lib-help)
+        (source #libsrc)
+        (dest "LIBS:")
+        (confirm))
+      (protect "LIBS:edgesnap.library" "+rwed")
+    ))
 
 (complete 50)
 
@@ -481,7 +489,7 @@
 ;
 ; The only piece with no obviously right home: these systems have no
 ; agreed drawer for documentation, and EdgeSnap has no application
-; drawer of its own because its parts live in LIBS:, C: and Prefs. So
+; drawer of its own because its parts live in several places. So
 ; the user chooses, with a sensible default, and the closing text says
 ; where it went - otherwise the manual stays in the unpacked drawer and
 ; is thrown away with it.
@@ -635,9 +643,9 @@
 ; user who had chosen it would find nothing where it said (2026-11-29).
 (exit (cat (if (= @pretend 1)
                (cat "This was a trial run: nothing was installed.\n\n"
-                    "A real installation would put:\n"
-                    "    LIBS:edgesnap.library\n")
+                    "A real installation would put:\n")
                #done-head)
+           #lib-line
            "    " #cmd-path "\n"
            (if (= #aros 1)
                "    (started by Wanderer at every boot)\n"

@@ -24,11 +24,10 @@
 #
 # apkg installs a package as one drawer, SYS:Packages/edgesnap, and
 # puts nothing into LIBS:, SYS:Prefs or SYS:WBStartup. So the drawer
-# holds the commodity, the preferences program and the library side by
-# side: AROS opens a library from the program's own drawer, the
-# commodity opens the EdgeSnapPrefs beside it when SYS:Prefs/EdgeSnap
-# is not there (0.61), and locale.library finds the catalogs in
-# PROGDIR:Catalogs. Install and its scripts stay out: they would copy
+# holds the commodity and the preferences program side by side: the
+# commodity has the engine linked in and needs no library, it opens the
+# EdgeSnapPrefs beside it when SYS:Prefs/EdgeSnap is not there (0.61),
+# and locale.library finds the catalogs in PROGDIR:Catalogs. Install and its scripts stay out: they would copy
 # EdgeSnap into the system behind apkg's back. esnaptest stays out too.
 set -eu
 
@@ -67,7 +66,7 @@ echo "$LANES" | while read -r lane suffix drawer arch abi libs; do
     (cd "$work/x" && lha xq "$lha_file")
     src="$work/x/EdgeSnap"
     dst="$work/pkg/EdgeSnap"
-    for f in EdgeSnap EdgeSnap.info EdgeSnapPrefs EdgeSnapPrefs.info edgesnap.library; do
+    for f in EdgeSnap EdgeSnap.info EdgeSnapPrefs EdgeSnapPrefs.info; do
         cp "$src/$drawer/$f" "$dst/$f"
     done
     cp -R "$src/Catalogs" "$dst/Catalogs"

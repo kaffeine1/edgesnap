@@ -93,7 +93,8 @@ edgesnap.library is what EdgeSnap does, window snapping in the style of
 Windows and macOS, offered to any program: the EdgeSnap commodity is
 only its first client. This archive is what a program needs to use it,
 on AmigaOS 4, MorphOS and AROS. The library itself comes with EdgeSnap
-(util/cdity on Aminet).
+(util/cdity on Aminet); for AROS it is an archive of its own,
+EdgeSnap-library-$LIBVER-AROS.lha, on the project's page below.
 
   include/edgesnap.h         the API, documented function by function
   include/edgesnap_types.h   error codes, zones and the revision history

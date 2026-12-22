@@ -634,13 +634,27 @@ commodity goes to `SYS:WBStartup` with its icon and Wanderer starts it.
 A Workbench start means no console: the commodity sees `argc == 0`,
 takes its settings from the tooltypes and prints nothing.
 
+Nothing goes to `LIBS:` on AROS. The commodity there has the engine
+linked in (`ES_STATIC_CORE`), so the package is a drawer that runs from
+wherever it is put: the tooltypes come from the icon beside the
+commodity, the preferences window is the `EdgeSnapPrefs` beside it when
+`SYS:Prefs/EdgeSnap` is missing, and the catalogs are found in
+`PROGDIR:Catalogs`. An `edgesnap.library` left in `LIBS:` by a version
+up to 0.61 is not touched, because another program may be using it. The
+library for AROS is an optional archive of its own, for programs that
+want the API: `scripts/make-aros-library.sh` packs it with `esnaptest`,
+one drawer per processor and ABI, each with a `libraries/` drawer that
+`Assign LIBS: libraries ADD` makes visible.
+
 ## One installer for every target
 
 Done since the first package (2026-08-28): one `installer/Install`
 for every system, described in "The package: one icon to double-click"
 above. It detects the system and pre-selects it in an `(askchoice)`,
 installs the library with `(copylib)` and the boot line with
-`(startup)`.
+`(startup)`, both on AmigaOS 4 and MorphOS only. Whether the archive
+holds a build for the system chosen is decided by the commodity, the
+one file every system has.
 
 AROS needs a step in front of it. Its Installer looks for the script in
 its own icon's tooltypes, so in the AROS archives the Install icon runs

@@ -12,9 +12,8 @@
 ; Raspberry Pi), and the script finds ENV:EdgeSnapARM or ENV:EdgeSnapX86
 ; with nothing but (exists). After it, what an Installer's (run) may not
 ; do, since AROS's own knows neither the command path nor a redirection:
-; stop the copy running, let its library go and start the one just
-; installed - only when the script got to its end and left
-; T:EdgeSnapInstalled. IconX's Shell has only the basic command path, and
+; stop the copy running and start the one just installed - only when the
+; script got to its end and left T:EdgeSnapInstalled. IconX's Shell has only the basic command path, and
 ; the Installer is not in the same place everywhere: SYS:Utilities, and
 ; C: as well on AROS One.
 ;
@@ -24,7 +23,10 @@
 ; each an "Unimplemented command" in it, words it carries in its own
 ; text, and it hands a variable on with its first and last letters cut
 ; off. With that one this script installs EdgeSnap itself, the same files
-; to the same places as Install.script on AROS, after asking. AROS One's
+; to the same places as Install.script on AROS, after asking. Nothing
+; goes to LIBS: on AROS, where the commodity has the engine linked in; an
+; edgesnap.library that an older EdgeSnap put there is left alone, since
+; another program may be using it. AROS One's
 ; InstallerLG and the Installer of the later AROS builds, 44.10 both, are
 ; given Install.script.
 ; On aarch64 this script always installs by itself (Michele, 2026-10-10):
@@ -39,8 +41,8 @@
 ; (scripts/make-release.sh measures them); a variable name is letters
 ; and digits only, an underscore ends it; and a command failing at 10 or
 ; more ends the script where it stands - hence FailAt 21, and a look at
-; each return code that matters. The release and library numbers in here
-; are checked against the sources by scripts/make-release.sh as well.
+; each return code that matters. The release number in here is checked
+; against the sources by scripts/make-release.sh as well.
 FailAt 21
 Version >ENV:EdgeSnapCPU exec.library FULL
 Search >NIL: ENV:EdgeSnapCPU aarch64 QUIET
@@ -79,7 +81,7 @@ If $esbuild EQ aros64
 EndIf
 
 ; --- aarch64, i386, or no Installer here can copy: the Shell does it --
-If NOT EXISTS $esbuild/edgesnap.library
+If NOT EXISTS $esbuild/EdgeSnap
   RequestChoice >ENV:EdgeSnapAns "EdgeSnap 0.61 beta" "This package has no EdgeSnap for this processor.*N*NAROS has an archive for each processor and ABI:*Ndownload the one for this machine (the readme*Nsays which)." "OK"
   If WARN
     Skip norequester
@@ -99,7 +101,7 @@ If EXISTS SYS:Documentation
   Set esguidef SYS:Documentation/EdgeSnap.guide
 EndIf
 
-RequestChoice >ENV:EdgeSnapAns "EdgeSnap 0.61 beta" "This installs EdgeSnap:*N*NLIBS:edgesnap.library*NSYS:WBStartup/EdgeSnap, started at every boot*NSYS:Prefs/EdgeSnap, the settings*NEdgeSnap.guide, the manual, in $esguide" "Install" "Cancel"
+RequestChoice >ENV:EdgeSnapAns "EdgeSnap 0.61 beta" "This installs EdgeSnap:*N*NSYS:WBStartup/EdgeSnap, started at every boot*NSYS:Prefs/EdgeSnap, the settings*NEdgeSnap.guide, the manual, in $esguide" "Install" "Cancel"
 If WARN
   Skip norequester
 EndIf
@@ -120,27 +122,9 @@ If EXISTS C:EdgeSnap
   EndIf
 EndIf
 
-; The library only over an older one, as (copylib) does. Every file is
-; unlocked before it is replaced and left so: one that came off a CD
-; cannot be deleted, and the next installation would stop on it.
-Set eslib 1
-If EXISTS LIBS:edgesnap.library
-  Version >NIL: LIBS:edgesnap.library 2 28 FILE
-  If NOT WARN
-    Set eslib 0
-  EndIf
-EndIf
-If $eslib EQ 1
-  If EXISTS LIBS:edgesnap.library
-    Protect LIBS:edgesnap.library +rwed QUIET
-  EndIf
-  Copy $esbuild/edgesnap.library LIBS: QUIET
-  If WARN
-    Skip failed
-  EndIf
-  Protect LIBS:edgesnap.library +rwed QUIET
-EndIf
-
+; Every file is unlocked before it is replaced and left so: one that
+; came off a CD cannot be deleted, and the next installation would stop
+; on it.
 If EXISTS SYS:WBStartup/EdgeSnap
   Protect SYS:WBStartup/EdgeSnap +rwed QUIET
 EndIf
@@ -241,9 +225,10 @@ If EXISTS T:EdgeSnapInstalled
   Delete >NIL: T:EdgeSnapInstalled QUIET
   SYS:WBStartup/EdgeSnap >NIL: QUIT
   Wait 2
-  ; Avail FLUSH lets an older library go, but on AROS aarch64 Avail
-  ; dies with an illegal instruction (nightly 20261005, QEMU raspi3b):
-  ; there an update takes full effect at the next boot.
+  ; Avail FLUSH lets the catalogs read before the update go, and the
+  ; library of an EdgeSnap up to 0.61. On AROS aarch64 Avail dies with
+  ; an illegal instruction (nightly 20261005, QEMU raspi3b): there a
+  ; translation that changed shows from the next boot.
   If EXISTS ENV:EdgeSnapX86
     Avail >NIL: FLUSH
   EndIf

@@ -57,6 +57,7 @@ and asks before doing anything.
 What it puts where:
 
   @{b}LIBS:edgesnap.library@{ub}   everything EdgeSnap knows how to do
+                          (AmigaOS 4 and MorphOS)
   @{b}C:EdgeSnap@{ub}              the commodity you interact with
   @{b}ENVARC:EdgeSnap.prefs@{ub}   the settings, commented, changing nothing
   one line in @{b}S:User-Startup@{ub}   so it is simply there at every boot
@@ -89,7 +90,8 @@ is removed.
 On AROS the commodity goes to @{b}SYS:WBStartup/EdgeSnap@{ub} with its
 icon instead, and Wanderer starts it at every boot: a Run line in
 S:User-Startup would open a console window for it there and keep it
-open. S:User-Startup is not touched.
+open. S:User-Startup is not touched. Nothing goes into LIBS: either:
+on AROS the commodity has the whole engine built in.
 
 On MorphOS @{b}C:EdgeSnap.info@{ub} goes beside the commodity: Expose,
 the Amiga-Tab row of running programs, shows each one with the icon
@@ -104,8 +106,10 @@ window writes one when you press Save.
 
 @{b}Updating@{ub} is installing again. The running copy is stopped,
 the old library is let go of, and the new one takes over, with no
-reboot and nothing for you to type. On the Raspberry Pi the old library cannot
-be let go of yet, so a new one takes over at the next boot. Your
+reboot and nothing for you to type. On AROS, EdgeSnap up to 0.61 also
+put an @{b}edgesnap.library@{ub} into LIBS:. It is left there, because
+another program may use it; EdgeSnap itself no longer does, and if
+nothing else does you can delete it. Your
 settings are left alone: the commented template is only offered when
 ENVARC:EdgeSnap.prefs does not exist yet, and a file already there is
 never touched.
@@ -113,8 +117,7 @@ never touched.
 To remove it: delete the library, the commodity and its icon, and
 the lines between @{b};BEGIN EdgeSnap@{ub} and @{b};END EdgeSnap@{ub}
 in S:User-Startup; on AmigaOS 4 take it out of SYS:Prefs/WBStartup if
-it is there. On AROS delete the library and the two files in
-SYS:WBStartup. The translations are the files called edgesnap.catalog
+it is there. On AROS delete the two files in SYS:WBStartup. The translations are the files called edgesnap.catalog
 in the drawers of LOCALE:Catalogs, of MOSSYS:Locale/Catalogs on
 MorphOS.
 
@@ -263,9 +266,9 @@ in its output, so the rest of EdgeSnap still runs.
 
 On AROS, EdgeSnap can also come from the package manager (apkg in a
 Shell, PkgManager on Workbench). That installs nothing into the system:
-the commodity, the settings window and the library stay together in
-one drawer, @{b}SYS:Packages/edgesnap@{ub}. Start EdgeSnap from its
-icon there; to have it at every boot, add this line to
+the commodity, the settings window and the translations stay together
+in one drawer, @{b}SYS:Packages/edgesnap@{ub}, and the drawer works
+wherever you move it. Start EdgeSnap from its icon there; to have it at every boot, add this line to
 @{b}S:User-Startup@{ub}:
 
   Run >NIL: SYS:Packages/edgesnap/EdgeSnap
@@ -407,8 +410,11 @@ removed, but names and arguments may still change if a better shape
 turns up. If you build on it now, say which revision you built against,
 and check lib_Revision before using a call added after 2.2.
 
-The behaviour lives in @{b}edgesnap.library@{ub}, not in the
-commodity. The commodity is a client like any other: it contributes
+On AmigaOS 4 and MorphOS the behaviour lives in
+@{b}edgesnap.library@{ub}, not in the commodity. On AROS the commodity
+has the same engine built in and needs no library; the library is an
+archive of its own there, EdgeSnap-library-%%LIBVER%%-AROS.lha, for the
+programs that want it. The commodity is a client like any other: it contributes
 raw input and draws the preview frame and the seam, and every decision
 happens inside the library. So another program can ask for the same
 things:
@@ -467,8 +473,8 @@ that has been closed gives an error rather than a crash. The contract
 of every call, with what it returns and from which revision it exists,
 is in @{b}include/edgesnap.h@{ub} in the source repository.
 
-@{b}esnaptest@{ub}, in this package's drawer for each system (os4, mos,
-aros64, aarch64 or i386), is a small client that opens the library and
+@{b}esnaptest@{ub}, in this package's os4 and mos drawers, and in the
+library's archive on AROS, is a small client that opens the library and
 drives the whole API: a worked example, and the quickest way to see
 which revision a machine is really running.
 

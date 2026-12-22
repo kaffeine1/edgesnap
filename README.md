@@ -78,8 +78,9 @@ the AROS Archives and the
 each AROS processor.
 
 Unpack it and double-click Install. The installer recognises the
-system and asks before doing anything. It puts the library in `LIBS:`
-and the preferences in `SYS:Prefs`. On MorphOS the commodity goes to
+system and asks before doing anything. It puts the preferences in
+`SYS:Prefs` and, on AmigaOS 4 and MorphOS, the library in `LIBS:`; on
+AROS the commodity has the engine linked in and needs no library. On MorphOS the commodity goes to
 `C:` with one line in `S:User-Startup`. On AmigaOS 4 it goes to
 `SYS:Utilities/Commodities`, and the installer asks whether it starts
 from `S:User-Startup` or from Workbench's start list
@@ -135,8 +136,11 @@ autodoc ([docs/autodocs/edgesnap.doc](docs/autodocs/edgesnap.doc)) and
 [examples/sidebyside.c](examples/sidebyside.c), a small layout client
 in one source for the three systems, built for each of them.
 
-`esnaptest` ([tools/esnaptest.c](tools/esnaptest.c)), in each system's
-drawer of the package, is a test client that drives the whole API.
+`esnaptest` ([tools/esnaptest.c](tools/esnaptest.c)) is a test client
+that drives the whole API: in the `os4` and `mos` drawers of the
+package, and on AROS in the library's own archive,
+`EdgeSnap-library-<library version>-AROS.lha`
+([scripts/make-aros-library.sh](scripts/make-aros-library.sh)).
 [docs/DESIGN.md](docs/DESIGN.md) is the design: why a commodity and a
 library, the input-handler rule, what each system taught me, and the
 road to 1.0.
@@ -198,7 +202,8 @@ needs `Protect +e`.
   the PPC stack is sized with `__stack`.
 - AmigaOS 4: built with `__USE_INLINE__` and explicit `GetInterface()`
   for intuition and commodities.
-- AROS: the library is generated from `library/aros/edgesnap.conf` with
+- AROS: the commodity has the engine linked in (`STATIC=0` builds it as
+  a client of the library instead). The library is generated from `library/aros/edgesnap.conf` with
   genmodule. On aarch64 it needs `-ffixed-x18 -fno-common`
   (`Makefile.aros-aarch64` says why).
 

@@ -34,16 +34,9 @@ do
     fi
 done
 # The AROS launcher installs by itself where the Installer cannot copy:
-# its requesters name the release, and it keeps a newer library as
-# (copylib) does, so it names the library's version too - the one
-# genmodule builds from library/aros/edgesnap.conf.
+# its requesters name the release.
 if [ "$(grep -o 'EdgeSnap [0-9][0-9.]* beta' "$ROOT/installer/Install-aros" | sort -u)" != "EdgeSnap $VERSION beta" ]; then
     echo "ERROR: installer/Install-aros does not name version $VERSION everywhere" >&2
-    exit 1
-fi
-LIBVER=$(sed -n 's/^version  *\([0-9][0-9.]*\).*/\1/p' "$ROOT/library/aros/edgesnap.conf")
-if ! grep -qF "LIBS:edgesnap.library ${LIBVER%.*} ${LIBVER#*.} FILE" "$ROOT/installer/Install-aros"; then
-    echo "ERROR: installer/Install-aros does not compare with library $LIBVER" >&2
     exit 1
 fi
 # AROS hands a command at most 256 characters of arguments (ReadArgs
@@ -61,7 +54,7 @@ if ! awk '
         gsub(/\$esguidef/, "SYS:Documentation/EdgeSnap.guide", s)
         gsub(/\$esguide/, "SYS:Documentation", s)
         gsub(/\$esbuild/, "aarch64", s)
-        gsub(/\$(EdgeSnapAns|esold|eslib|esdone)/, "1", s)
+        gsub(/\$(EdgeSnapAns|esold|esdone)/, "1", s)
         if (s ~ /\$/) { printf "line %d: a variable the check cannot measure\n", NR; bad = 1 }
         if (length(s) > 250) { printf "line %d: %d characters of arguments\n", NR, length(s); bad = 1 }
     }
@@ -129,6 +122,16 @@ if [ "$stale" != "0" ]; then
     exit 1
 fi
 echo "binaries: all 28 newer than the newest source (${newest_name#$ROOT/})"
+# The AROS archives carry no edgesnap.library, so a commodity built as
+# its client (STATIC=0) would install and then not start. Such a build
+# holds the library's name as a string of its own, for OpenLibrary.
+for l in aros-x86_64 aros-aarch64 aros-arm64-new aros-x86_64-v1 aros-i386; do
+    if strings -a "$ROOT/build/$l/EdgeSnap" | grep -x 'edgesnap\.library' >/dev/null; then
+        echo "ERROR: build/$l/EdgeSnap opens edgesnap.library (built with STATIC=0)" >&2
+        exit 1
+    fi
+done
+echo "AROS: the five commodities have the engine linked in"
 STAGE="$ROOT/build/release"
 OUT="$ROOT/build/EdgeSnap-$VERSION.lha"
 # AROS travels on its own: Aminet has no x86_64 token and the AROS
@@ -188,20 +191,14 @@ EdgeSnap/mos/EdgeSnapPrefs
 EdgeSnap/mos/EdgeSnapPrefs.info
 EdgeSnap/aros64/EdgeSnap
 EdgeSnap/aros64/EdgeSnap.info
-EdgeSnap/aros64/edgesnap.library
-EdgeSnap/aros64/esnaptest
 EdgeSnap/aros64/EdgeSnapPrefs
 EdgeSnap/aros64/EdgeSnapPrefs.info
 EdgeSnap/aarch64/EdgeSnap
 EdgeSnap/aarch64/EdgeSnap.info
-EdgeSnap/aarch64/edgesnap.library
-EdgeSnap/aarch64/esnaptest
 EdgeSnap/aarch64/EdgeSnapPrefs
 EdgeSnap/aarch64/EdgeSnapPrefs.info
 EdgeSnap/i386/EdgeSnap
 EdgeSnap/i386/EdgeSnap.info
-EdgeSnap/i386/edgesnap.library
-EdgeSnap/i386/esnaptest
 EdgeSnap/i386/EdgeSnapPrefs
 EdgeSnap/i386/EdgeSnapPrefs.info
 "
@@ -315,7 +312,7 @@ X64V1="$ROOT/build/release-aros-x86_64-v1"
 rm -rf "$ARMNEW" "$X64V1"
 cp -R "$ARM" "$ARMNEW"
 cp -R "$AROS" "$X64V1"
-for b in EdgeSnap edgesnap.library EdgeSnapPrefs esnaptest; do
+for b in EdgeSnap EdgeSnapPrefs; do
     cp "$ROOT/build/aros-arm64-new/$b" "$ARMNEW/EdgeSnap/aarch64/$b"
     cp "$ROOT/build/aros-x86_64-v1/$b" "$X64V1/EdgeSnap/aros64/$b"
 done
@@ -333,5 +330,7 @@ pack_one "$OUT_ARM" "$ARM"
 pack_one "$OUT_I386" "$I386"
 pack_one "$OUT_ARMNEW" "$ARMNEW"
 pack_one "$OUT_X64V1" "$X64V1"
+# The library for AROS programs that want it, an archive of its own.
+sh "$ROOT/scripts/make-aros-library.sh"
 
 ls -l "$OUT" "$OUT_AROS" "$OUT_ARM" "$OUT_I386" "$OUT_ARMNEW" "$OUT_X64V1"

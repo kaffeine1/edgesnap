@@ -11,6 +11,10 @@
 #   EdgeSnap.prefs          the commented settings template (no icon)
 #   os4/ mos/ aros64/ aarch64/ i386/  one build per system, picked by the installer
 #
+# The AROS drawers hold no edgesnap.library and no esnaptest: the
+# commodity has the engine linked in there, and the library is an
+# archive of its own (scripts/make-aros-library.sh).
+#
 # Only those three carry icons. The programs themselves are deliberately
 # invisible: the installer knows where they go, and a drawer full of
 # executables invites people to start the wrong one by hand.
@@ -62,8 +66,6 @@ fi
 mkdir -p "$DEST/aros64"
 if [ -f "$ROOT/build/aros-x86_64/EdgeSnap" ]; then
     cp "$ROOT/build/aros-x86_64/EdgeSnap"          "$DEST/aros64/EdgeSnap"
-    cp "$ROOT/build/aros-x86_64/edgesnap.library"  "$DEST/aros64/edgesnap.library"
-    cp "$ROOT/build/aros-x86_64/esnaptest"         "$DEST/aros64/esnaptest"
     cp "$ROOT/build/aros-x86_64/EdgeSnapPrefs"     "$DEST/aros64/EdgeSnapPrefs"
     # Icons in AROS's own format (scripts/make-aros-icons.py): the
     # classic ones are read badly by AROS's icon.library.
@@ -80,8 +82,6 @@ fi
 mkdir -p "$DEST/aarch64"
 if [ -f "$ROOT/build/aros-aarch64/EdgeSnap" ]; then
     cp "$ROOT/build/aros-aarch64/EdgeSnap"          "$DEST/aarch64/EdgeSnap"
-    cp "$ROOT/build/aros-aarch64/edgesnap.library"  "$DEST/aarch64/edgesnap.library"
-    cp "$ROOT/build/aros-aarch64/esnaptest"         "$DEST/aarch64/esnaptest"
     cp "$ROOT/build/aros-aarch64/EdgeSnapPrefs"     "$DEST/aarch64/EdgeSnapPrefs"
     cp "$ROOT/assets/aros/EdgeSnap.info"            "$DEST/aarch64/EdgeSnap.info"
     cp "$ROOT/assets/aros/EdgeSnapPrefs.info"       "$DEST/aarch64/EdgeSnapPrefs.info"
@@ -96,8 +96,6 @@ fi
 mkdir -p "$DEST/i386"
 if [ -f "$ROOT/build/aros-i386/EdgeSnap" ]; then
     cp "$ROOT/build/aros-i386/EdgeSnap"          "$DEST/i386/EdgeSnap"
-    cp "$ROOT/build/aros-i386/edgesnap.library"  "$DEST/i386/edgesnap.library"
-    cp "$ROOT/build/aros-i386/esnaptest"         "$DEST/i386/esnaptest"
     cp "$ROOT/build/aros-i386/EdgeSnapPrefs"     "$DEST/i386/EdgeSnapPrefs"
     cp "$ROOT/assets/aros/EdgeSnap.info"         "$DEST/i386/EdgeSnap.info"
     cp "$ROOT/assets/aros/EdgeSnapPrefs.info"    "$DEST/i386/EdgeSnapPrefs.info"
@@ -153,9 +151,14 @@ will land, and letting go fills that half or quarter of the screen.
   - it is a commodity: it starts with the system and Exchange enables,
     disables or removes it like any other.
 
-The behaviour lives in edgesnap.library, not in the commodity, so any
-program can ask for the same things: the commodity is a client like
-any other. esnaptest, in the package, is a worked example.
+On AmigaOS 4 and MorphOS the behaviour lives in edgesnap.library, not
+in the commodity, so any program can ask for the same things: the
+commodity is a client like any other. esnaptest, in the package, is a
+worked example. On AROS the commodity has the same engine built in, and
+nothing goes into LIBS:. Programs that want the library find it, with
+esnaptest, in an archive of its own, EdgeSnap-library-@LIBVER@-AROS.lha,
+on the project's page. An edgesnap.library that EdgeSnap up to 0.61 put
+into LIBS: is left there; EdgeSnap no longer uses it.
 
 AmigaOS 4 and MorphOS share one archive; AROS has one for each
 processor and ABI:
@@ -184,8 +187,7 @@ start list, as you choose (the commodity goes into
 SYS:Utilities/Commodities), on AROS from SYS:WBStartup.
 On the Raspberry Pi and on 32-bit AROS, and on any AROS whose own
 Installer cannot copy files, Install does the work itself after one
-question. Updating is installing again: no reboot needed, except that
-on the Raspberry Pi a new library takes over at the next boot.
+question. Updating is installing again: no reboot needed.
 
 0.61 is a release for AROS only. It adds the two archives for the
 AROS of the current sources, AROS64-v1 and AROS-aarch64-new, and
@@ -301,6 +303,9 @@ The icons are by Carlo Spadoni, who drew them for EdgeSnap.
 
 Full documentation is in EdgeSnap.guide.
 EOF
+LIBVER=$(sed -n 's/^version  *\([0-9][0-9.]*\).*/\1/p' "$ROOT/library/aros/edgesnap.conf")
+sed "s/@LIBVER@/$LIBVER/" "$DEST/EdgeSnap.readme" > "$DEST/EdgeSnap.readme.new"
+mv "$DEST/EdgeSnap.readme.new" "$DEST/EdgeSnap.readme"
 
 cat > "$DEST/EdgeSnap.prefs" <<'EOF'
 # EdgeSnap preferences

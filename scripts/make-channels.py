@@ -259,17 +259,17 @@ Report it here, or to the address at the top of this file:
 """ % (VERSION, URL)),
     ("INSTALLING", """
 Unpack the archive and double-click Install. It recognises the system,
-proposes the matching build, and asks before doing anything: the library
-goes to LIBS: and the preferences window to SYS:Prefs/. On MorphOS the
+proposes the matching build, and asks before doing anything: the
+preferences window goes to SYS:Prefs/ and, on AmigaOS 4 and MorphOS, the
+library to LIBS:. On MorphOS the
 commodity goes to C: with a line in S:User-Startup. On AmigaOS 4 it goes
 to SYS:Utilities/Commodities, and the installer asks whether it starts
 from S:User-Startup or from Workbench's start list (SYS:Prefs/WBStartup);
 a copy left in C: by an older version is removed. On AROS it goes to
 SYS:WBStartup with its icon. On the Raspberry Pi and on 32-bit AROS, and
 on any AROS whose own Installer cannot copy files, Install does all of
-this by itself after one question. Updating is just installing again: the running copy
-is stopped and replaced, with no reboot, except that on the Raspberry Pi
-a new library takes over at the next boot.
+this by itself after one question. Updating is just installing again: the
+running copy is stopped and replaced, with no reboot.
 """),
     ("USING IT", """
   - Drag a window's title bar until the POINTER touches an edge or a
@@ -298,9 +298,14 @@ a new library takes over at the next boot.
   - EdgeSnap QUIT stops it from a Shell or a script.
 """),
     ("FOR PROGRAMMERS", """
-The behaviour lives in edgesnap.library, not in the commodity: the
-commodity is a client of it like any other program can be. Another
-program can place a window in a zone or in any rectangle, find and move
+On AmigaOS 4 and MorphOS the behaviour lives in edgesnap.library, not in
+the commodity: the commodity is a client of it like any other program can
+be. On AROS the commodity has the same engine built in and nothing goes
+into LIBS:; the library is there for the programs that want it, with
+esnaptest, in an archive of its own on the project's page
+(EdgeSnap-library-%s-AROS.lha).
+
+Through the library another program can place a window in a zone or in any rectangle, find and move
 the seam between two tiled windows, list the windows with their state,
 follow their changes and lay out several windows in one call.
 
@@ -312,15 +317,15 @@ windows. Since 2.20 a group can also keep gaps between its windows and
 margins from the edges of the screen. Since 2.24 a tiler can list the
 seams between the windows of a group and move each one by a token that
 names its windows, and a seam dragged between them keeps the group's
-gap. The included esnaptest client exercises the whole API on every
-system.
+gap. The esnaptest client, beside the library, exercises the whole API on
+every system.
 
 The library says %s while EdgeSnap says %s, and that is not a mistake:
 a library's version is its interface, not its product. While EdgeSnap is
 below 1.0 treat that interface as not frozen: methods are only ever
 appended, never moved or removed, but names and arguments may still
 change.
-""" % (LIBRARY_VERSION, VERSION)),
+""" % (LIBRARY_VERSION, LIBRARY_VERSION, VERSION)),
     ("THANKS", """
 The icons are by Carlo Spadoni, who drew them for EdgeSnap and let me
 ship them with it. The testers on the AROSWorld forum found the black
