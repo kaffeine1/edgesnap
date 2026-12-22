@@ -850,6 +850,23 @@ static int esb_glide_step(struct Window *win, const ESRect *was,
     return 1;
 }
 
+#ifdef __AROS__
+/*
+ * On AArch64, AROS up to at least December 2026 brings input.device
+ * down when the frame of a window with a negative origin is redrawn:
+ * graphics.library hands the source offset to the cybergraphics hooks
+ * as a WORD and they read a LONG. A drag to the left edge leaves the
+ * window exactly there, and every box of a glide redraws the frame. A
+ * window that sticks out, or is going to, takes the trip in one jump.
+ */
+static int esb_sticks_out(const struct Screen *scr, const ESRect *box)
+{
+    return scr == NULL || box->x < 0 || box->y < 0 ||
+           box->x + box->w > (int)scr->Width ||
+           box->y + box->h > (int)scr->Height;
+}
+#endif
+
 static void esb_glide_box(struct Window *win, const ESRect *from,
                           const ESRect *to, int may_raise)
 {
@@ -864,6 +881,12 @@ static void esb_glide_box(struct Window *win, const ESRect *from,
         return;
     }
     covered = win->WLayer != NULL && win->WLayer->front != NULL;
+#ifdef __AROS__
+    if (esb_sticks_out(win->WScreen, from) ||
+        esb_sticks_out(win->WScreen, to)) {
+        steps = 0;
+    }
+#endif
     UnlockIBase(ilock);
     if (steps > 0 && may_raise && covered) {
         WindowToFront(win);
@@ -918,7 +941,8 @@ static int esb_change_box(struct Window *win, const ESRect *from,
      * which copies. A window that grows beyond the screen where it
      * stands moves first instead, and waits once more before its size
      * changes, since the move may have uncovered what lay beyond the
-     * edge.
+     * edge. So does a window whose origin is off the screen, whichever
+     * way its size goes: see esb_sticks_out().
      */
     if (moved && may_raise && covered) {
         WindowToFront(win);
@@ -933,7 +957,7 @@ static int esb_change_box(struct Window *win, const ESRect *from,
         if (!esb_live_box(win, NULL)) {
             return 0;
         }
-        if (grows && !fits_here) {
+        if ((grows && !fits_here) || from->x < 0 || from->y < 0) {
             ChangeWindowBox(win, to->x, to->y, from->w, from->h);
             Delay(2);
             if (wanderer && !esb_wait_repaint(win, 150)) {

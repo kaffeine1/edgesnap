@@ -1148,7 +1148,15 @@ of this verification.
   that places windows wants them placed, not shown moving. A covered
   window is raised before it glides, and the last box on the way is
   what the AROS repaint dance is told about, since after a glide the
-  window is no longer where it started. What remains is the
+  window is no longer where it started. On AROS a window that sticks
+  out of the screen, or is going to, does not glide (2026-12-22): on
+  AArch64 a frame redrawn at a negative origin brings input.device
+  down (graphics.library passes the source offset as a WORD, the
+  cybergraphics hooks read a LONG), and a drag to the left edge ends
+  exactly there. For the same reason `esb_change_box()` moves such a
+  window onto the screen before it changes its size. So on AROS a
+  dragged snap usually jumps, while hotkeys and restores glide. The
+  rule can go once the AROS releases in use carry the fix. What remains is the
   measurement the entry below asked for: on emulation it looks right,
   and emulation is not where the redraw cost lives.
   The original entry, kept because the reasoning still stands:
