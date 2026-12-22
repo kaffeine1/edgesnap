@@ -1,0 +1,80 @@
+# EdgeSnap: window snapping for Wanderer, as a commodity.
+#
+# The commodity has its engine linked in: there is no library, and nothing
+# is installed outside its own drawer. The drawer runs from wherever it is
+# moved to; the icon beside EdgeSnap holds its tooltypes and Catalogs its
+# translations. It is not started by itself: put EdgeSnap in WBStartup for
+# that.
+
+include $(SRCDIR)/config/aros-contrib.cfg
+
+EXEDIR := $(AROS_CONTRIB)/Utilities/Workbench/EdgeSnap
+
+# ES_STATIC_CORE  the engine is linked in, not opened as a library
+# ES_PREFS_IFF    the preferences file is an IFF FORM PREF
+# ES_QUIT_BROKER  "EdgeSnap QUIT" goes through BrokerCommand()
+USER_CPPFLAGS := -DES_STATIC_CORE -DES_PREFS_IFF -DES_QUIT_BROKER
+
+USER_INCLUDES := \
+    -I$(SRCDIR)/$(CURDIR)/core \
+    -I$(SRCDIR)/$(CURDIR)/include \
+    -I$(SRCDIR)/$(CURDIR)/library \
+    -I$(SRCDIR)/$(CURDIR)/prefs
+
+SHARED_FILES := \
+    core/config \
+    core/engine \
+    core/panels \
+    core/prefsiff \
+    core/zones \
+    prefs/es_locale
+
+CX_FILES := \
+    commodity/edgesnap_cx \
+    core/cxopt \
+    core/divtokens \
+    core/gutter \
+    core/registry \
+    library/edgesnap_body
+
+PREFS_FILES := \
+    core/offscreen \
+    prefs/morphos/edgesnap_prefs \
+    prefs/offscreen_sys \
+    prefs/prefs_io \
+    prefs/support
+
+DATA_FILES := \
+    EdgeSnap.guide \
+    EdgeSnap.guide.info \
+    EdgeSnap.info \
+    EdgeSnapPrefs.info \
+    LICENSE
+
+#MM- contrib-workbench : contrib-workbench-edgesnap
+
+#MM- contrib-workbench-edgesnap : \
+#MM     contrib-workbench-edgesnap-cx \
+#MM     contrib-workbench-edgesnap-prefs \
+#MM     contrib-workbench-edgesnap-data \
+#MM     contrib-workbench-edgesnap-catalogs
+
+#MM contrib-workbench-edgesnap-cx : includes linklibs
+#MM contrib-workbench-edgesnap-prefs : includes linklibs
+
+%build_prog mmake=contrib-workbench-edgesnap-cx \
+    progname=EdgeSnap targetdir=$(EXEDIR) \
+    files="$(CX_FILES) $(SHARED_FILES)"
+
+%build_prog mmake=contrib-workbench-edgesnap-prefs \
+    progname=EdgeSnapPrefs targetdir=$(EXEDIR) \
+    files="$(PREFS_FILES) $(SHARED_FILES)" uselibs="mui"
+
+#MM
+contrib-workbench-edgesnap-data : $(addprefix $(EXEDIR)/,$(DATA_FILES))
+
+%rule_makedirs dirs=$(EXEDIR) setuptarget="$(addprefix $(EXEDIR)/,$(DATA_FILES))"
+
+%rule_copy_multi files="$(DATA_FILES)" targetdir=$(EXEDIR) srcdir=$(SRCDIR)/$(CURDIR)
+
+%common

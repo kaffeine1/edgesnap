@@ -666,6 +666,25 @@ unimplemented): with that one, and always on aarch64, `Install-aros`
 installs the same files itself. AROS One's InstallerLG and the later
 Installer 44.10 get the script.
 
+## The drawer for AROS contrib
+
+`scripts/make-contrib.sh` composes the directory that would go into the
+AROS contrib repository, as `workbench/commodities/EdgeSnap`: the C files
+that `packaging/contrib/mmakefile.src` names, the headers they include,
+the translations, the icons and the guide with an installation page of its
+own. Nothing is maintained twice: a fix is made here and the directory is
+composed again. The translations are the only sources that change on the
+way, because AROS builds the catalogs with FlexCat, which wants a version
+line and copies the bytes as they are (ours are UTF-8, the catalogs
+Latin-1). The strings come out the same as those of `scripts/catalog.py`,
+less the few that are equal to the English.
+
+AROS's build puts everything in `Extras/Utilities/Workbench/EdgeSnap`,
+one drawer that works where it is: no library, no installer, nothing
+outside it. The metatarget is `contrib-workbench-edgesnap`, hooked to
+`contrib-workbench` from its own mmakefile, so no other file of contrib
+changes. The location is a proposal, for the AROS team to confirm.
+
 ## Roadmap
 
 - **Phase 0, spike:** drag detection and `ChangeWindowBox()` on a
