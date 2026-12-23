@@ -9,11 +9,12 @@ Exchange opens its preferences window, made with Zune.
 - Home: https://github.com/kaffeine1/edgesnap
 - Version: @VER@, from commit @COMMIT@
 
-The sources are those of the home repository, unchanged and in the same
-drawers. Files that only the AmigaOS 4 and MorphOS builds use are left
-out, and the translations are written in Latin-1 with a version line, as
-FlexCat takes them. Fixes are welcome here and in the home repository; an
-update of this directory is made there with `scripts/make-contrib.sh`.
+The sources are those of the home repository, in the same drawers. Files
+that only the AmigaOS 4 and MorphOS builds use are left out, and so is
+the menu item with the links for supporting development; the
+translations are written in Latin-1 with a version line, as FlexCat
+takes them. Fixes are welcome here and in the home repository; an update
+of this directory is made there with `scripts/make-contrib.sh`.
 
 Metatargets: `contrib-workbench-edgesnap` for everything, or
 `contrib-workbench-edgesnap-cx`, `-data` and `-catalogs`.

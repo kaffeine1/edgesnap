@@ -113,9 +113,11 @@ enum {
     ES_ID_CANCEL,
     ES_ID_SHOW,
     ES_ID_ABOUT,
+#ifndef ES_NO_SUPPORT_LINKS
     ES_ID_SUPPORT,
     ES_ID_COPY_PATREON,
     ES_ID_COPY_KOFI,
+#endif
     ES_ID_NOTE_DONE
 };
 
@@ -125,8 +127,10 @@ static const struct NewMenu es_menu[] = {
     { NM_TITLE, (STRPTR)ES_N("Project"),                 NULL, 0, 0, NULL },
     { NM_ITEM,  (STRPTR)ES_N("About..."),                (STRPTR)"?", 0, 0,
                 (APTR)ES_ID_ABOUT },
+#ifndef ES_NO_SUPPORT_LINKS
     { NM_ITEM,  (STRPTR)ES_N("Support development..."),  NULL, 0, 0,
                 (APTR)ES_ID_SUPPORT },
+#endif
     { NM_ITEM,  NM_BARLABEL,                       NULL, 0, 0, NULL },
 #ifdef ES_PREFS_BUILTIN
     /* as in AROS's own commodities: Hide closes the window, Quit stops
@@ -909,6 +913,7 @@ static void es_about(struct ESPrefsGui *gui)
            esp_about_body(), NULL);
 }
 
+#ifndef ES_NO_SUPPORT_LINKS
 /* The two links, each with a button that puts it on the clipboard. */
 static void es_support(struct ESPrefsGui *gui)
 {
@@ -920,15 +925,19 @@ static void es_support(struct ESPrefsGui *gui)
            ES_T("Copy _Patreon link|Copy _Ko-fi link|C_lose"), ids,
            esp_support_body(), NULL);
 }
+#endif
 
 /* A message's button. */
 static void es_chosen(struct ESPrefsGui *gui, int id)
 {
+#ifndef ES_NO_SUPPORT_LINKS
     const char *url = NULL;
 
+#endif
 #ifdef ES_PREFS_BUILTIN
     es_note_close(gui);
 #endif
+#ifndef ES_NO_SUPPORT_LINKS
     switch (id) {
     case ES_ID_COPY_PATREON: url = ESP_SUPPORT_URL; break;
     case ES_ID_COPY_KOFI: url = ESP_KOFI_URL; break;
@@ -938,6 +947,9 @@ static void es_chosen(struct ESPrefsGui *gui, int id)
         es_ask(gui, ES_T("Support development"), ES_T("_OK"), es_ids_ok,
                ES_T("The link could not be put on the clipboard."), NULL);
     }
+#else
+    (void)id;
+#endif
 }
 
 /* ------------------------------------------------ back to the file */
@@ -1310,13 +1322,17 @@ static int es_gui_handle(struct ESPrefsGui *gui, ULONG id)
     case ES_ID_ABOUT:
         es_about(gui);
         break;
+#ifndef ES_NO_SUPPORT_LINKS
     case ES_ID_SUPPORT:
         es_support(gui);
         break;
+#endif
     case ES_ID_CANCEL:
         return ES_GUI_CLOSE;
+#ifndef ES_NO_SUPPORT_LINKS
     case ES_ID_COPY_PATREON:
     case ES_ID_COPY_KOFI:
+#endif
     case ES_ID_NOTE_DONE:
         es_chosen(gui, (int)id);
         break;

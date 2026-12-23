@@ -16,14 +16,17 @@
 #include <string.h>
 
 #include <exec/types.h>
+#ifndef ES_NO_SUPPORT_LINKS
 #include <exec/io.h>
 #include <devices/clipboard.h>
 #include <proto/exec.h>
+#endif
 
 #include "support.h"
 #include "es_locale.h"
 #include "edgesnap_version.h"
 
+#ifndef ES_NO_SUPPORT_LINKS
 /* IFF lengths are big-endian on every system, AROS on x86 included. */
 static void esp_be32(UBYTE *p, ULONG v)
 {
@@ -108,6 +111,7 @@ const char *esp_support_body(void)
             ESP_KOFI_URL);
     return body;
 }
+#endif
 
 const char *esp_about_body(void)
 {
