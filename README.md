@@ -105,6 +105,10 @@ settings as an IFF preferences file. 0.61 added two AROS archives, for
 x86_64 with ABIv1 (the current nightlies, AROS.games) and for the
 Raspberry Pi's AROS built on 2026-11-24 or later, and packages for
 AROS's package manager (apkg, PkgManager).
+The sources here are at 0.63, for AROS only and not released yet: there
+the preferences window is part of the commodity, and Exchange's Show, the
+popkey or starting EdgeSnap again open it. Up to 0.62 it was a program of
+its own in `SYS:Prefs`, as it still is on AmigaOS 4 and MorphOS.
 It is a beta, complete in what it does. Since 0.6 the preferences window
 and the commodity speak Italian, German, French and Spanish when the
 system does, and English otherwise; the installer puts the catalogs

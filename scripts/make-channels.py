@@ -117,7 +117,8 @@ AROS_ARCHIVES_FILEID_X64V1 = 3698  # x86_64 ABIv1, 0.61, checked 2026-12-23
 AROS_ARCHIVES_FILEID_ARMNEW = 3699  # aarch64 from 2026-11-24, 0.61, checked 2026-12-23
 # What the AROS Archives script sends for THIS release, archive and the
 # tail of the submit URL ("&replace=<FileID>&mode=go" replaces an entry,
-# "&mode=go" alone makes a new one). 0.62 sends all five.
+# "&mode=go" alone makes a new one). 0.63 sends all five; read the
+# FileIDs above again first, 0.62 has changed them.
 AROS_ARCHIVES_SEND = [
     ("edgesnap.x86_64-aros-v11.lha",
      "&replace=%d&mode=go" % AROS_ARCHIVES_FILEID),
@@ -162,23 +163,30 @@ SHORT = "Tile windows by dragging them to an edge"
 
 BODY = [
     ("WHAT IS NEW IN %s" % VERSION, """
-0.62 is a release for AROS only; on AmigaOS 4 and MorphOS 0.6 is still
+0.63 is a release for AROS only; on AmigaOS 4 and MorphOS 0.6 is still
 the current version.
 
-On some recent builds of the Raspberry Pi's AROS (I saw it on one of 13
-December 2026, and not on piAROS 0.6), dragging a window to the left edge
-could freeze the whole system: an error in AROS strikes when a window
-that sticks out of the screen is redrawn, and EdgeSnap's glide into place
-redrew it many times. On AROS, EdgeSnap now puts a window that sticks out
-into place in one step; a window that is wholly on the screen still
-glides. If you have 0.61 on a Raspberry Pi, please update.
+On AROS the preferences window is now part of EdgeSnap itself: Show in
+Exchange, the popkey, or starting EdgeSnap again open it, and Hide or its
+close gadget close it. SYS:Prefs/EdgeSnap is no longer needed, and the
+installer removes the copy an older version put there. Your settings are
+kept.
 
-Also on AROS: the commodity has its engine built in, and nothing goes
-into LIBS: any more (a library an older version put there is left
-alone). The settings are saved as an IFF preferences file, as AROS keeps
-its own; a plain text file is read as before, but an older EdgeSnap is
-not made for the new file. CX_PRIORITY, in the icon's tooltypes or on
-the command line, sets the commodity's priority.
+Since 0.62, also for AROS only: on some recent builds of the Raspberry
+Pi's AROS (I saw it on one of 13 December 2026, and not on piAROS 0.6),
+dragging a window to the left edge could freeze the whole system: an
+error in AROS strikes when a window that sticks out of the screen is
+redrawn, and EdgeSnap's glide into place redrew it many times. On AROS,
+EdgeSnap now puts a window that sticks out into place in one step; a
+window that is wholly on the screen still glides. If you have 0.61 on a
+Raspberry Pi, please update.
+
+Also since 0.62: the commodity has its engine built in, and nothing goes
+into LIBS: any more (a library an older version put there is left alone).
+The settings are saved as an IFF preferences file, as AROS keeps its own;
+a plain text file is read as before, but an older EdgeSnap is not made
+for the new file. CX_PRIORITY, in the icon's tooltypes or on the command
+line, sets the commodity's priority.
 
 Since 0.61 there are two more archives, for the AROS of the current
 sources: x86_64 with ABIv1 (nightly builds, AROS.games) and the Raspberry
@@ -266,12 +274,12 @@ It installs as a commodity that starts with the system, so the behaviour
 is simply there. Nobody has to launch anything.
 """),
     ("THIS IS A BETA", """
-Version %s is still a beta. I tried it under emulation: these archives on
-AROS One x64 1.3 and AROS One x86, on piAROS 0.6, updating the EdgeSnap
-0.61 that comes with it, and on AROS.games 2.0 BETA from the live CD; the
-same code on the Raspberry Pi's AROS of August and December 2026. 0.6 was tried on a
-PowerMac G5 with MorphOS 3.21, and under emulation on AmigaOS 4.1 Final
-Edition Update 3 and AROS One 1.3.
+Version %s is still a beta. I tried its changes under emulation: on AROS
+One x64 1.3, updating 0.62, and on AROS built in December 2026 for x86_64,
+i386 and the Raspberry Pi. 0.62 was tried on AROS One x86, piAROS 0.6 and
+AROS.games 2.0 BETA too. 0.6 was tried on a PowerMac G5 with MorphOS 3.21,
+and under emulation on AmigaOS 4.1 Final Edition Update 3 and AROS One
+1.3.
 
 The interface below 1.0 is not frozen. If EdgeSnap covers your dock,
 misses your seam or draws something odd, please include the system,

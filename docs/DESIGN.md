@@ -1338,9 +1338,9 @@ of this verification.
   ReAction publishes a named port and a second instance signals it
   under `Forbid`. Hide does nothing to another program's window.
 
-  On AROS the window has been part of the commodity since the version
-  after 0.62, asked for by an AROS developer when EdgeSnap was proposed
-  for contrib: there Exchange's Show opens a commodity's own window.
+  On AROS the window has been part of the commodity since 0.63, asked for
+  by an AROS developer when EdgeSnap was proposed for contrib: there
+  Exchange's Show opens a commodity's own window.
   `prefs/morphos/edgesnap_prefs.c` is linked in with `ES_PREFS_BUILTIN`,
   behind the three calls of `prefs/prefs_window.h`. The window runs in a
   process of its own, not in the commodity's event loop. In the loop it
