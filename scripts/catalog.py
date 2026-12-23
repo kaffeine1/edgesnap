@@ -356,7 +356,8 @@ def header_text(entries):
     lines += [
         "};",
         "",
-        "#define ES_STRINGS_COUNT %d" % len(used),
+        "#define ES_STRINGS_COUNT \\",
+        "    ((int)(sizeof(es_strings) / sizeof(es_strings[0])))",
         "",
         "#endif /* ES_STRINGS_H */",
     ]

@@ -2,20 +2,24 @@
 # Copyright (c) 2026 Michele Dipace <michele.dipace@kaffeine.net>
 # SPDX-License-Identifier: MIT
 #
-# The logo in the preferences window, built into the program so that
-# nothing has to be installed beside it.
+# The logo in the preferences program, built into it so that nothing has
+# to be installed beside it.
 #
 #   scripts/make-logo.py   assets/logo/edgesnap-logo-1024.png
-#                          -> prefs/es_logo.h
+#                          -> prefs/es_logo.h        48 pixels tall, beside
+#                             the buttons on AmigaOS 4 and MorphOS
+#                          -> prefs/es_logo_about.h  96 pixels tall, in the
+#                             About window on AROS, as on AmigaOS 3
 #
-# Two forms of the same picture, ES_LOGO_H pixels tall:
+# A program includes one of the two: they define the same names. Two forms
+# of the same picture in each, ES_LOGO_H pixels tall:
 #   es_logo_argb    32-bit ARGB with its alpha, for bitmap.image on
 #                   AmigaOS 4 (define ES_LOGO_WANT_ARGB)
 #   es_logo_body    a 4-plane interleaved ILBM body and its 16 colours,
 #                   colour 0 transparent and 15 greys, for MUI's and
 #                   Zune's Bodychunk class (define ES_LOGO_WANT_PLANAR)
 #
-# Needs Pillow. The header is committed, so a build does not.
+# Needs Pillow. The headers are committed, so a build does not.
 
 import os
 import sys
@@ -24,8 +28,7 @@ from PIL import Image, ImageChops, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "assets", "logo", "edgesnap-logo-1024.png")
-OUT = os.path.join(ROOT, "prefs", "es_logo.h")
-HEIGHT = 48
+OUT = (("es_logo.h", 48), ("es_logo_about.h", 96))
 DEPTH = 4
 GREYS = (1 << DEPTH) - 1     # colour 0 is the transparent one
 ALPHA_CUT = 96               # below this a pixel is background
@@ -59,16 +62,16 @@ def firm(im):
                                              threshold=0))
 
 
-def main():
+def write(name, height):
     im = Image.open(SRC).convert("RGBA")
     im = fill_gaps(im.crop(im.getbbox()))
-    width = max(1, round(im.width * HEIGHT / im.height))
-    im = firm(im.resize((width, HEIGHT), Image.LANCZOS))
+    width = max(1, round(im.width * height / im.height))
+    im = firm(im.resize((width, height), Image.LANCZOS))
     px = im.load()
 
     argb = []
     index = []
-    for y in range(HEIGHT):
+    for y in range(height):
         for x in range(width):
             r, g, b, a = px[x, y]
             argb.append((a << 24) | (r << 16) | (g << 8) | b)
@@ -82,7 +85,7 @@ def main():
     # a whole number of 16-bit words.
     bpr = ((width + 15) // 16) * 2
     body = []
-    for y in range(HEIGHT):
+    for y in range(height):
         for plane in range(DEPTH):
             row = [0] * bpr
             for x in range(width):
@@ -102,7 +105,7 @@ def main():
         return out
 
     lines = [
-        "/* prefs/es_logo.h - made by scripts/make-logo.py from",
+        "/* prefs/%s - made by scripts/make-logo.py from" % name,
         " * assets/logo/edgesnap-logo-1024.png. Do not edit: run the script.",
         " * Define ES_LOGO_WANT_ARGB or ES_LOGO_WANT_PLANAR before including",
         " * it, for the form the system draws. */",
@@ -111,7 +114,7 @@ def main():
         "#define EDGESNAP_ES_LOGO_H",
         "",
         "#define ES_LOGO_W %d" % width,
-        "#define ES_LOGO_H %d" % HEIGHT,
+        "#define ES_LOGO_H %d" % height,
         "",
         "/* unsigned int, not long: 32 bits on every system, AROS x86_64 and",
         " * aarch64 included, where ULONG is 32 bits but long is 64. */",
@@ -143,9 +146,14 @@ def main():
         "",
         "#endif /* EDGESNAP_ES_LOGO_H */",
     ]
-    with open(OUT, "w", encoding="ascii", newline="\n") as fh:
+    with open(os.path.join(ROOT, "prefs", name), "w", encoding="ascii", newline="\n") as fh:
         fh.write("\n".join(lines) + "\n")
-    print("es_logo.h: %dx%d, %d bytes of body" % (width, HEIGHT, len(body)))
+    print("%s: %dx%d, %d bytes of body" % (name, width, height, len(body)))
+
+
+def main():
+    for name, height in OUT:
+        write(name, height)
     return 0
 
 

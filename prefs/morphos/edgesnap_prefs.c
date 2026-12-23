@@ -72,7 +72,11 @@
 #elif defined(__AROS__)
 #define ES_LOGO_WANT_ARGB
 #endif
+#ifdef ES_PREFS_BUILTIN
+#include "es_logo_about.h"      /* the larger one, for About */
+#else
 #include "es_logo.h"
+#endif
 #include "edgesnap_version.h"
 #include "edgesnap.h"
 
@@ -672,14 +676,16 @@ static Object *es_settings_pages(struct ESPrefsGui *gui)
 }
 
 /*
- * The logo, bottom left beside the buttons, built into the program:
- * nothing to install and nothing to find at run time. On MorphOS the
+ * The logo, built into the program: nothing to install and nothing to
+ * find at run time. As a part of the commodity it stands in About, as on
+ * AmigaOS 3; a program of its own, whose About is a requester and takes
+ * text only, has it bottom left beside the buttons. On MorphOS the
  * system's Rawimage.mcc draws it in full colour with its alpha, from the
  * same ARGB pixels AmigaOS 4 uses, and on AROS Zune's Pixmap.mui does;
  * the Bodychunk, colour 0 transparent and fifteen greys, has hard
  * stair-stepped edges. A system without either class gets the
  * Bodychunk, which MUI and Zune draw and remap on a screen with few
- * colours. NULL is fine: the row goes without.
+ * colours. NULL is fine: the window goes without.
  */
 #if defined(__MORPHOS__)
 /* struct MUI_RawimageData is four ULONGs and then the pixels; the class
@@ -789,11 +795,13 @@ static void es_note_close(struct ESPrefsGui *gui)
     set(gui->win, MUIA_Window_Activate, TRUE);
 }
 
-static void es_ask(struct ESPrefsGui *gui, const char *title,
-                   const char *buttons, const int *ids, const char *body,
-                   const char *const *args)
+/* The message window; a logo, if there is one, goes left of the text. */
+static void es_note(struct ESPrefsGui *gui, Object *logo, const char *title,
+                    const char *buttons, const int *ids, const char *body,
+                    const char *const *args)
 {
     char label[128];
+    Object *text;
     Object *row;
     Object *button = NULL;
     size_t at = 0;
@@ -805,6 +813,26 @@ static void es_ask(struct ESPrefsGui *gui, const char *title,
                  args[0], args[1], args[2]);
         body = gui->note_text;
     }
+    if (logo != NULL) {
+        text = HGroup,
+            MUIA_Group_HorizSpacing, 16,
+            /* right: room for the longest title, the Italian one */
+            MUIA_InnerLeft, 8, MUIA_InnerRight, 32,
+            MUIA_InnerTop, 8, MUIA_InnerBottom, 8,
+            Child, logo,
+            Child, TextObject,
+                MUIA_Text_Contents, (ESTagData)body,
+            End,
+        End;
+    } else {
+        text = TextObject,
+            TextFrame,
+            MUIA_Background, MUII_TextBack,
+            MUIA_InnerLeft, 12, MUIA_InnerRight, 12,
+            MUIA_InnerTop, 12, MUIA_InnerBottom, 12,
+            MUIA_Text_Contents, (ESTagData)body,
+        End;
+    }
     gui->note = WindowObject,
         MUIA_Window_Title, (ESTagData)title,
         MUIA_Window_RefWindow, (ESTagData)gui->win,
@@ -812,13 +840,7 @@ static void es_ask(struct ESPrefsGui *gui, const char *title,
         MUIA_Window_TopEdge, MUIV_Window_TopEdge_Centered,
         MUIA_Window_SizeGadget, FALSE,
         WindowContents, VGroup,
-            Child, TextObject,
-                TextFrame,
-                MUIA_Background, MUII_TextBack,
-                MUIA_InnerLeft, 12, MUIA_InnerRight, 12,
-                MUIA_InnerTop, 12, MUIA_InnerBottom, 12,
-                MUIA_Text_Contents, (ESTagData)body,
-            End,
+            Child, text,
             Child, row = HGroup,
                 Child, HSpace(0),
             End,
@@ -869,6 +891,13 @@ static void es_ask(struct ESPrefsGui *gui, const char *title,
         }
     }
 }
+
+static void es_ask(struct ESPrefsGui *gui, const char *title,
+                   const char *buttons, const int *ids, const char *body,
+                   const char *const *args)
+{
+    es_note(gui, NULL, title, buttons, ids, body, args);
+}
 #else
 static void es_ask(struct ESPrefsGui *gui, const char *title,
                    const char *buttons, const int *ids, const char *body,
@@ -909,8 +938,13 @@ static void es_key_error(struct ESPrefsGui *gui, int bad, int duplicate,
 
 static void es_about(struct ESPrefsGui *gui)
 {
+#ifdef ES_PREFS_BUILTIN
+    es_note(gui, es_logo_object(), ES_T("About EdgeSnap Preferences"),
+            ES_T("_OK"), es_ids_ok, esp_about_body(), NULL);
+#else
     es_ask(gui, ES_T("About EdgeSnap Preferences"), ES_T("_OK"), es_ids_ok,
            esp_about_body(), NULL);
+#endif
 }
 
 #ifndef ES_NO_SUPPORT_LINKS
@@ -1159,7 +1193,7 @@ static void es_gui_close(struct ESPrefsGui *gui)
  */
 static int es_gui_open(struct ESPrefsGui *gui)
 {
-    Object *logo;
+    Object *logo = NULL;
     Object *save;
     Object *use;
     Object *cancel;
@@ -1195,7 +1229,9 @@ static int es_gui_open(struct ESPrefsGui *gui)
                 (STRPTR)es_tr((const char *)gui->menu[i].nm_Label);
         }
     }
+#ifndef ES_PREFS_BUILTIN
     logo = es_logo_object();
+#endif
     save = SimpleButton(ES_T("_Save"));
     use = SimpleButton(ES_T("_Use"));
     cancel = SimpleButton(ES_T("_Cancel"));
@@ -1230,7 +1266,9 @@ static int es_gui_open(struct ESPrefsGui *gui)
             WindowContents, VGroup,
                 Child, es_settings_pages(gui),
                 Child, HGroup,
-                    Child, logo != NULL ? logo : HSpace(0),
+                    /* without a logo the buttons take the whole row */
+                    logo != NULL ? MUIA_Group_Child : TAG_IGNORE,
+                        (ESTagData)logo,
                     Child, VGroup,
                         Child, VSpace(0),
                         Child, HGroup,

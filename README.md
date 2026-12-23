@@ -108,7 +108,8 @@ AROS's package manager (apkg, PkgManager).
 The sources here are at 0.63, for AROS only and not released yet: there
 the preferences window is part of the commodity, and Exchange's Show, the
 popkey or starting EdgeSnap again open it. Up to 0.62 it was a program of
-its own in `SYS:Prefs`, as it still is on AmigaOS 4 and MorphOS.
+its own in `SYS:Prefs`, as it still is on AmigaOS 4 and MorphOS. The logo
+is in its About window there, not beside the buttons.
 It is a beta, complete in what it does. Since 0.6 the preferences window
 and the commodity speak Italian, German, French and Spanish when the
 system does, and English otherwise; the installer puts the catalogs

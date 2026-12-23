@@ -115,6 +115,7 @@ static const struct {
     { "none", 103 },
 };
 
-#define ES_STRINGS_COUNT 104
+#define ES_STRINGS_COUNT \
+    ((int)(sizeof(es_strings) / sizeof(es_strings[0])))
 
 #endif /* ES_STRINGS_H */

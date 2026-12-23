@@ -170,7 +170,7 @@ On AROS the preferences window is now part of EdgeSnap itself: Show in
 Exchange, the popkey, or starting EdgeSnap again open it, and Hide or its
 close gadget close it. SYS:Prefs/EdgeSnap is no longer needed, and the
 installer removes the copy an older version put there. Your settings are
-kept.
+kept. The logo is now in the About window, not beside the buttons.
 
 Since 0.62, also for AROS only: on some recent builds of the Raspberry
 Pi's AROS (I saw it on one of 13 December 2026, and not on piAROS 0.6),
