@@ -2,7 +2,9 @@
  * Copyright (c) 2026 Michele Dipace <michele.dipace@kaffeine.net>
  * SPDX-License-Identifier: MIT
  *
- * EdgeSnap preferences for MorphOS - a MUI window.
+ * EdgeSnap preferences for MorphOS and AROS - a MUI window. On MorphOS
+ * it is a program of its own; on AROS (ES_PREFS_BUILTIN) it is part of
+ * the commodity, which runs it in a second process: see prefs_window.h.
  *
  * The twin of prefs/os4/edgesnap_prefs.c, and deliberately so: both
  * walk es_settings(), the table in core/config.c that describes the
@@ -28,7 +30,8 @@
  *   EdgeSnapPrefs OFFSCREEN QUERY|ON|OFF
  * asks or sets that one thing without opening the window. QUERY
  * returns 0 for on and 5 for off; every form returns 10 when the
- * system's file is not one this program understands.
+ * system's file is not one this program understands. On AROS the
+ * command is EdgeSnap OFFSCREEN.
  */
 
 #include <string.h>
@@ -55,6 +58,13 @@
 #include "offscreen_sys.h"
 #include "support.h"
 #include "es_locale.h"
+#ifdef ES_PREFS_BUILTIN
+#include <stdio.h>              /* snprintf */
+#include <dos/dosextens.h>
+#include <dos/dostags.h>        /* CreateNewProcTags */
+#include <aros/asmcall.h>       /* AROS_PROCH */
+#include "prefs_window.h"
+#endif
 #define ES_LOGO_WANT_PLANAR
 #if defined(__MORPHOS__)
 #define ES_LOGO_WANT_ARGB
@@ -66,8 +76,14 @@
 #include "edgesnap_version.h"
 #include "edgesnap.h"
 
+#ifdef ES_PREFS_BUILTIN
+/* No $VER: here, the program's own is the commodity's. */
+static const char es_version_cookie[] =
+    "EdgeSnap " ES_VERSION " (" ES_VERSION_DATE ")";
+#else
 static const char es_version_cookie[] __attribute__((used)) =
     "$VER: EdgeSnapPrefs " ES_VERSION " (" ES_VERSION_DATE ") Michele Dipace";
+#endif
 
 #define ES_MAX_SETTINGS 48
 #define ES_ZONE_COUNT   7
@@ -97,22 +113,32 @@ enum {
     ES_ID_CANCEL,
     ES_ID_SHOW,
     ES_ID_ABOUT,
-    ES_ID_SUPPORT
+    ES_ID_SUPPORT,
+    ES_ID_COPY_PATREON,
+    ES_ID_COPY_KOFI,
+    ES_ID_NOTE_DONE
 };
 
 /* The Project menu. MUI hands an item's user data back from
  * MUIM_Application_NewInput as if a button had returned it. */
-static struct NewMenu es_menu[] = {
+static const struct NewMenu es_menu[] = {
     { NM_TITLE, (STRPTR)ES_N("Project"),                 NULL, 0, 0, NULL },
     { NM_ITEM,  (STRPTR)ES_N("About..."),                (STRPTR)"?", 0, 0,
                 (APTR)ES_ID_ABOUT },
     { NM_ITEM,  (STRPTR)ES_N("Support development..."),  NULL, 0, 0,
                 (APTR)ES_ID_SUPPORT },
     { NM_ITEM,  NM_BARLABEL,                       NULL, 0, 0, NULL },
+#ifdef ES_PREFS_BUILTIN
+    /* as in AROS's own commodities: Hide closes the window, Quit stops
+     * the program */
+    { NM_ITEM,  (STRPTR)ES_N("Hide"),                    (STRPTR)"H", 0, 0,
+                (APTR)ES_ID_CANCEL },
+#endif
     { NM_ITEM,  (STRPTR)ES_N("Quit"),                    (STRPTR)"Q", 0, 0,
                 (APTR)MUIV_Application_ReturnID_Quit },
     { NM_END,   NULL,                              NULL, 0, 0, NULL }
 };
+#define ES_MENU_LINES (sizeof(es_menu) / sizeof(es_menu[0]))
 
 struct ESPrefsGui {
     ESConfig cfg;
@@ -134,14 +160,19 @@ struct ESPrefsGui {
      * style guide wants one here, so the window adds it. */
     char label[ES_MAX_SETTINGS][64];
     int scroll;             /* a short screen: the pages scroll      */
+    struct NewMenu menu[ES_MENU_LINES];     /* in the user's language */
+    struct DiskObject *icon;
+#ifdef ES_PREFS_BUILTIN
+    Object *note;           /* the open message window, or NULL      */
+    char note_text[512];
+#endif
 };
 
 struct Library *MUIMasterBase;
+#ifndef ES_PREFS_BUILTIN
+/* MorphOS's startup opens Intuition for us. In the commodity both bases
+ * are its own. */
 struct Library *CxBase;
-#ifdef __AROS__
-/* MorphOS's startup opens Intuition for us; AROS's inline stubs want
- * the base by name and nothing provides it, so it is ours to open. */
-struct IntuitionBase *IntuitionBase;
 #endif
 
 /* ------------------------------------------------------ the widgets */
@@ -723,25 +754,141 @@ static Object *es_logo_object(void)
                          TAG_DONE);
 }
 
-/* MUI_RequestA takes plain char * on MorphOS and CONST_STRPTR on AROS. */
-#ifdef __AROS__
-#define ES_REQ_TEXT(s) ((CONST_STRPTR)(s))
+/* ---------------------------------------------------- the messages */
+
+static void es_chosen(struct ESPrefsGui *gui, int id);
+
+static const int es_ids_ok[] = { ES_ID_NOTE_DONE };
+
+/*
+ * A message with its buttons, written as for MUI_RequestA. ids[n] is
+ * what button n means, counted as MUI_RequestA counts them: the first
+ * is 1, the last is 0. es_chosen() hears of it.
+ *
+ * MUI_RequestA waits for the answer. A program of its own can afford
+ * that; as a part of the commodity it would keep Exchange from removing
+ * it, and the installer from replacing it, for as long as the message
+ * stood there. So there it is one more window of the application, and
+ * the button comes back through the event loop like any other.
+ */
+#ifdef ES_PREFS_BUILTIN
+static void es_note_close(struct ESPrefsGui *gui)
+{
+    if (gui->note == NULL) {
+        return;
+    }
+    set(gui->note, MUIA_Window_Open, FALSE);
+    DoMethod(gui->app, OM_REMMEMBER, (ESTagData)gui->note);
+    MUI_DisposeObject(gui->note);
+    gui->note = NULL;
+    set(gui->win, MUIA_Window_Sleep, FALSE);
+    set(gui->win, MUIA_Window_Activate, TRUE);
+}
+
+static void es_ask(struct ESPrefsGui *gui, const char *title,
+                   const char *buttons, const int *ids, const char *body,
+                   const char *const *args)
+{
+    char label[128];
+    Object *row;
+    Object *button = NULL;
+    size_t at = 0;
+    int n = 1;
+
+    es_note_close(gui);
+    if (args != NULL) {
+        snprintf(gui->note_text, sizeof(gui->note_text), body,
+                 args[0], args[1], args[2]);
+        body = gui->note_text;
+    }
+    gui->note = WindowObject,
+        MUIA_Window_Title, (ESTagData)title,
+        MUIA_Window_RefWindow, (ESTagData)gui->win,
+        MUIA_Window_LeftEdge, MUIV_Window_LeftEdge_Centered,
+        MUIA_Window_TopEdge, MUIV_Window_TopEdge_Centered,
+        MUIA_Window_SizeGadget, FALSE,
+        WindowContents, VGroup,
+            Child, TextObject,
+                TextFrame,
+                MUIA_Background, MUII_TextBack,
+                MUIA_InnerLeft, 12, MUIA_InnerRight, 12,
+                MUIA_InnerTop, 12, MUIA_InnerBottom, 12,
+                MUIA_Text_Contents, (ESTagData)body,
+            End,
+            Child, row = HGroup,
+                Child, HSpace(0),
+            End,
+        End,
+    End;
+    if (gui->note == NULL) {
+        return;
+    }
+    for (;;) {
+        char c = *buttons++;
+
+        if (c != '|' && c != '\0') {
+            if (at < sizeof(label) - 1) {
+                label[at++] = c;
+            }
+            continue;
+        }
+        label[at] = '\0';
+        at = 0;
+        button = SimpleButton(label);
+        if (button != NULL) {
+            DoMethod(row, OM_ADDMEMBER, (ESTagData)button);
+            DoMethod(row, OM_ADDMEMBER, (ESTagData)HSpace(0));
+            set(button, MUIA_CycleChain, 1);
+            DoMethod(button, MUIM_Notify, MUIA_Pressed, FALSE,
+                     (ESTagData)gui->app, 2, MUIM_Application_ReturnID,
+                     ids[c == '\0' ? 0 : n]);
+        }
+        if (c == '\0') {
+            break;
+        }
+        n++;
+    }
+    DoMethod(gui->note, MUIM_Notify, MUIA_Window_CloseRequest, TRUE,
+             (ESTagData)gui->app, 2, MUIM_Application_ReturnID, ids[0]);
+    if (button != NULL) {
+        set(gui->note, MUIA_Window_ActiveObject, (ESTagData)button);
+    }
+    DoMethod(gui->app, OM_ADDMEMBER, (ESTagData)gui->note);
+    set(gui->win, MUIA_Window_Sleep, TRUE);
+    set(gui->note, MUIA_Window_Open, TRUE);
+    {
+        ULONG open = 0;
+
+        get(gui->note, MUIA_Window_Open, &open);
+        if (!open) {
+            es_note_close(gui);     /* never a sleeping window alone */
+        }
+    }
+}
 #else
-#define ES_REQ_TEXT(s) ((char *)(s))
+static void es_ask(struct ESPrefsGui *gui, const char *title,
+                   const char *buttons, const int *ids, const char *body,
+                   const char *const *args)
+{
+    es_chosen(gui, ids[MUI_RequestA(gui->app, gui->win, 0, (char *)title,
+                                    (char *)buttons, (char *)body,
+                                    (APTR)args)]);
+}
 #endif
 
 static void es_key_error(struct ESPrefsGui *gui, int bad, int duplicate,
                           const char *text)
 {
     const ESSetting *t = es_settings(NULL);
-    ESTagData args[3];
+    const char *args[3];
     const char *message;
 
     set(gui->pages, MUIA_Group_ActivePage, gui->hotkey_page);
-    args[0] = (ESTagData)es_tr(t[bad].label);
-    args[1] = (ESTagData)text;
+    args[0] = es_tr(t[bad].label);
+    args[1] = text;
+    args[2] = NULL;
     if (duplicate >= 0) {
-        args[2] = (ESTagData)es_tr(t[duplicate].label);
+        args[2] = es_tr(t[duplicate].label);
         message = ES_T("The hotkey for %s:\n%s\n\nMatches %s. "
                        "Choose another key or leave it empty.");
     } else {
@@ -749,9 +896,8 @@ static void es_key_error(struct ESPrefsGui *gui, int bad, int duplicate,
                        "description as Exchange writes it, or leave it "
                        "empty.");
     }
-    MUI_RequestA(gui->app, gui->win, 0,
-                 ES_REQ_TEXT(ES_T("EdgeSnap Preferences")), ES_REQ_TEXT(ES_T("_OK")),
-                 ES_REQ_TEXT(message), (APTR)args);
+    es_ask(gui, ES_T("EdgeSnap Preferences"), ES_T("_OK"), es_ids_ok,
+           message, args);
     set(gui->win, MUIA_Window_ActiveObject, (ESTagData)gui->field[bad]);
 }
 
@@ -759,32 +905,38 @@ static void es_key_error(struct ESPrefsGui *gui, int bad, int duplicate,
 
 static void es_about(struct ESPrefsGui *gui)
 {
-    MUI_RequestA(gui->app, gui->win, 0,
-                 ES_REQ_TEXT(ES_T("About EdgeSnap Preferences")),
-                 ES_REQ_TEXT(ES_T("_OK")),
-                 ES_REQ_TEXT(esp_about_body()),
-                 NULL);
+    es_ask(gui, ES_T("About EdgeSnap Preferences"), ES_T("_OK"), es_ids_ok,
+           esp_about_body(), NULL);
 }
 
 /* The two links, each with a button that puts it on the clipboard. */
 static void es_support(struct ESPrefsGui *gui)
 {
+    static const int ids[] = {
+        ES_ID_NOTE_DONE, ES_ID_COPY_PATREON, ES_ID_COPY_KOFI
+    };
+
+    es_ask(gui, ES_T("Support development"),
+           ES_T("Copy _Patreon link|Copy _Ko-fi link|C_lose"), ids,
+           esp_support_body(), NULL);
+}
+
+/* A message's button. */
+static void es_chosen(struct ESPrefsGui *gui, int id)
+{
     const char *url = NULL;
 
-    switch (MUI_RequestA(gui->app, gui->win, 0,
-                         ES_REQ_TEXT(ES_T("Support development")),
-                         ES_REQ_TEXT(ES_T("Copy _Patreon link|Copy _Ko-fi link|"
-                                          "C_lose")),
-                         ES_REQ_TEXT(esp_support_body()), NULL)) {
-    case 1: url = ESP_SUPPORT_URL; break;
-    case 2: url = ESP_KOFI_URL; break;
+#ifdef ES_PREFS_BUILTIN
+    es_note_close(gui);
+#endif
+    switch (id) {
+    case ES_ID_COPY_PATREON: url = ESP_SUPPORT_URL; break;
+    case ES_ID_COPY_KOFI: url = ESP_KOFI_URL; break;
+    default: break;
     }
     if (url != NULL && !esp_clip_text(url)) {
-        MUI_RequestA(gui->app, gui->win, 0,
-                     ES_REQ_TEXT(ES_T("Support development")), ES_REQ_TEXT(ES_T("_OK")),
-                     ES_REQ_TEXT(ES_T("The link could not be put on the "
-                                      "clipboard.")),
-                     NULL);
+        es_ask(gui, ES_T("Support development"), ES_T("_OK"), es_ids_ok,
+               ES_T("The link could not be put on the clipboard."), NULL);
     }
 }
 
@@ -893,30 +1045,36 @@ static int es_collect(struct ESPrefsGui *gui)
  * The system's setting as the box shows it: Use for this session, Save
  * for the next start too, even when only an earlier Use had changed it.
  * The system takes it up at once, and a file that already says so is
- * not written at all.
+ * not written at all. Returns 0 when the window has to stay, for the
+ * message in it.
  */
-static void es_store_offscreen(struct ESPrefsGui *gui, int permanent)
+static int es_store_offscreen(struct ESPrefsGui *gui, int permanent)
 {
     ULONG on = 0;
 
     if (gui->offscreen == NULL || gui->off_was < 0) {
-        return;
+        return 1;
     }
     get(gui->offscreen, MUIA_Selected, &on);
     if (!eso_set(on ? 1 : 0, 1, permanent)) {
-        MUI_RequestA(gui->app, gui->win, 0,
-                     ES_REQ_TEXT(ES_T("EdgeSnap Preferences")),
-                     ES_REQ_TEXT(ES_T("_OK")),
-                     ES_REQ_TEXT(ES_T("\33c\"Windows can move off-screen\" "
-                                      "could not be written:\nthe system's "
-                                      "preferences file refused it.")),
-                     NULL);
+        es_ask(gui, ES_T("EdgeSnap Preferences"), ES_T("_OK"), es_ids_ok,
+               ES_T("\33c\"Windows can move off-screen\" "
+                    "could not be written:\nthe system's "
+                    "preferences file refused it."), NULL);
+#ifdef ES_PREFS_BUILTIN
+        return 0;       /* the message is still to be read */
+#endif
     }
+    return 1;
 }
 
 /* ------------------------------------------------------------ icon */
 
 struct Library *IconBase;
+
+#ifdef ES_PREFS_BUILTIN
+static char es_icon_path[512];
+#endif
 
 /*
  * The program's own icon, for MUI to show when the window is iconified
@@ -928,6 +1086,13 @@ struct Library *IconBase;
  */
 static struct DiskObject *es_own_icon(void)
 {
+#ifdef ES_PREFS_BUILTIN
+    /* found by the commodity, which knows its own name */
+    if (IconBase == NULL || es_icon_path[0] == '\0') {
+        return NULL;
+    }
+    return GetDiskObject((STRPTR)es_icon_path);
+#else
     char name[256];
     char path[264];
     const char *base = NULL;
@@ -947,78 +1112,75 @@ static struct DiskObject *es_own_icon(void)
     strcpy(path, "PROGDIR:");
     strcat(path, base);
     return GetDiskObject((STRPTR)path);
+#endif
 }
 
-/* ------------------------------------------------------------ main */
+/* -------------------------------------------------- open and close */
 
-int main(int argc, char **argv)
+/* Close the window and give back everything es_gui_open() took. */
+static void es_gui_close(struct ESPrefsGui *gui)
 {
-    struct ESPrefsGui gui;
-    struct DiskObject *icon = NULL;
+    if (gui->app != NULL) {
+        set(gui->win, MUIA_Window_Open, FALSE);
+        MUI_DisposeObject(gui->app);     /* an open message goes with it */
+        gui->app = NULL;
+    }
+    /* MUI does not free an icon it was given: the program does, after. */
+    if (gui->icon != NULL) {
+        FreeDiskObject(gui->icon);
+        gui->icon = NULL;
+    }
+    if (IconBase != NULL) {
+        CloseLibrary(IconBase);
+        IconBase = NULL;
+    }
+    if (MUIMasterBase != NULL) {
+        CloseLibrary(MUIMasterBase);
+        MUIMasterBase = NULL;
+    }
+}
+
+/*
+ * Read the settings in effect and open the window on them. The catalog
+ * is open by now, and stays open until the window is gone: MUI keeps
+ * the pointers. Returns 0, with nothing left open, when it cannot.
+ */
+static int es_gui_open(struct ESPrefsGui *gui)
+{
     Object *logo;
     Object *save;
     Object *use;
     Object *cancel;
-    ULONG signals = 0;
-    ULONG id;
-    int rc = RETURN_FAIL;
     int i;
 
-    (void)es_version_cookie;
-    if (eso_is_command(argc, argv)) {
-        return eso_command(argc, argv);
+    memset(gui, 0, sizeof(*gui));
+    gui->off_was = eso_query(0);
+    if (gui->off_was >= 0 && eso_query(1) < 0) {
+        gui->off_was = -1;     /* one of the two files is not ours to read */
     }
-    for (i = 0; i < ES_MAX_SETTINGS; i++) {
-        gui.field[i] = NULL;
-    }
-    gui.offscreen = NULL;
-    gui.off_was = eso_query(0);
-    if (gui.off_was >= 0 && eso_query(1) < 0) {
-        gui.off_was = -1;      /* one of the two files is not ours to read */
-    }
-    for (i = 0; i < ES_ZONE_COUNT; i++) {
-        gui.zone[i] = NULL;
-    }
-    esp_load(&gui.cfg, &gui.keys);
+    esp_load(&gui->cfg, &gui->keys);
 
-#ifdef __AROS__
-    IntuitionBase = (struct IntuitionBase *)OpenLibrary("intuition.library", 36);
-    if (IntuitionBase == NULL) {
-        return RETURN_FAIL;
-    }
-#endif
-    CxBase = OpenLibrary("commodities.library", 37);
-    if (CxBase == NULL) {
-#ifdef __AROS__
-        CloseLibrary((struct Library *)IntuitionBase);
-#endif
-        return RETURN_FAIL;
-    }
     MUIMasterBase = OpenLibrary(MUIMASTER_NAME, MUIMASTER_VMIN);
     if (MUIMasterBase == NULL) {
-        CloseLibrary(CxBase);
+#ifndef ES_PREFS_BUILTIN
         Printf((CONST_STRPTR)"EdgeSnapPrefs: muimaster.library %ld is needed\n",
                (LONG)MUIMASTER_VMIN);
-#ifdef __AROS__
-        CloseLibrary((struct Library *)IntuitionBase);
 #endif
-        return RETURN_FAIL;
+        return 0;
     }
-
     /* Optional: without it the window works and iconifies with MUI's
      * own icon. */
     IconBase = OpenLibrary("icon.library", 36);
-    icon = es_own_icon();
+    gui->icon = es_own_icon();
     /* Decided before the window is built: its height depends on it,
      * and the pages are built in the same call as the window. */
-    gui.scroll = es_short_screen();
+    gui->scroll = es_short_screen();
 
-    /* From here on the texts are in the user's language; the catalog
-     * stays open until the window is gone, MUI keeps the pointers. */
-    es_locale_open();
-    for (i = 0; es_menu[i].nm_Type != NM_END; i++) {
-        if (es_menu[i].nm_Label != NM_BARLABEL) {
-            es_menu[i].nm_Label = (STRPTR)es_tr((const char *)es_menu[i].nm_Label);
+    memcpy(gui->menu, es_menu, sizeof(gui->menu));
+    for (i = 0; gui->menu[i].nm_Type != NM_END; i++) {
+        if (gui->menu[i].nm_Label != NM_BARLABEL) {
+            gui->menu[i].nm_Label =
+                (STRPTR)es_tr((const char *)gui->menu[i].nm_Label);
         }
     }
     logo = es_logo_object();
@@ -1026,7 +1188,7 @@ int main(int argc, char **argv)
     use = SimpleButton(ES_T("_Use"));
     cancel = SimpleButton(ES_T("_Cancel"));
 
-    gui.app = ApplicationObject,
+    gui->app = ApplicationObject,
         MUIA_Application_Title,       "EdgeSnap",
         MUIA_Application_Version,     (ESTagData)es_version_cookie,
         MUIA_Application_Copyright,   "(c) 2026 Michele Dipace",
@@ -1034,22 +1196,27 @@ int main(int argc, char **argv)
         MUIA_Application_Description, (ESTagData)ES_T("Window snapping preferences"),
         MUIA_Application_Base,        "EDGESNAPPREFS",
         MUIA_Application_SingleTask,  TRUE,
-        MUIA_Application_DiskObject,  (ESTagData)icon,
+#ifdef ES_PREFS_BUILTIN
+        /* The commodity has a broker and an ARexx port already. */
+        MUIA_Application_UseCommodities, FALSE,
+        MUIA_Application_UseRexx,     FALSE,
+#endif
+        MUIA_Application_DiskObject,  (ESTagData)gui->icon,
         MUIA_Application_Menustrip,
-            MUI_MakeObject(MUIO_MenustripNM, (ESTagData)es_menu, 0),
-        SubWindow, gui.win = WindowObject,
+            MUI_MakeObject(MUIO_MenustripNM, (ESTagData)gui->menu, 0),
+        SubWindow, gui->win = WindowObject,
             MUIA_Window_Title, (ESTagData)ES_T("EdgeSnap Preferences"),
 #ifdef __AROS__
             ES_WINDOW_ID,
 #else
-            ES_WINDOW_ID_IF(gui.scroll),
+            ES_WINDOW_ID_IF(gui->scroll),
 #endif
             /* scrolling pages ask for nothing: the window is made to
              * fit the screen instead */
-            gui.scroll ? MUIA_Window_Height : TAG_IGNORE,
+            gui->scroll ? MUIA_Window_Height : TAG_IGNORE,
                 (ESTagData)MUIV_Window_Height_Screen(90),
             WindowContents, VGroup,
-                Child, es_settings_pages(&gui),
+                Child, es_settings_pages(gui),
                 Child, HGroup,
                     Child, logo != NULL ? logo : HSpace(0),
                     Child, VGroup,
@@ -1067,104 +1234,249 @@ int main(int argc, char **argv)
         End,
     End;
 
-    if (gui.app == NULL) {
+    if (gui->app == NULL) {
+#ifndef ES_PREFS_BUILTIN
         Printf((CONST_STRPTR)"EdgeSnapPrefs: the window would not build\n");
-        if (icon != NULL) {
-            FreeDiskObject(icon);
-        }
-        if (IconBase != NULL) {
-            CloseLibrary(IconBase);
-        }
-        CloseLibrary(MUIMasterBase);
-        CloseLibrary(CxBase);
-        es_locale_close();
-#ifdef __AROS__
-        CloseLibrary((struct Library *)IntuitionBase);
 #endif
-        return RETURN_FAIL;
+        es_gui_close(gui);
+        return 0;
     }
 
-    DoMethod(gui.app, MUIM_Notify, MUIA_Application_DoubleStart, MUIV_EveryTime,
-             (ESTagData)gui.app, 2, MUIM_Application_ReturnID, ES_ID_SHOW);
-    DoMethod(gui.win, MUIM_Notify, MUIA_Window_CloseRequest, TRUE,
-             (ESTagData)gui.app, 2, MUIM_Application_ReturnID,
-             MUIV_Application_ReturnID_Quit);
+    DoMethod(gui->app, MUIM_Notify, MUIA_Application_DoubleStart, MUIV_EveryTime,
+             (ESTagData)gui->app, 2, MUIM_Application_ReturnID, ES_ID_SHOW);
+    DoMethod(gui->win, MUIM_Notify, MUIA_Window_CloseRequest, TRUE,
+             (ESTagData)gui->app, 2, MUIM_Application_ReturnID, ES_ID_CANCEL);
     DoMethod(save, MUIM_Notify, MUIA_Pressed, FALSE,
-             (ESTagData)gui.app, 2, MUIM_Application_ReturnID, ES_ID_SAVE);
+             (ESTagData)gui->app, 2, MUIM_Application_ReturnID, ES_ID_SAVE);
     DoMethod(use, MUIM_Notify, MUIA_Pressed, FALSE,
-             (ESTagData)gui.app, 2, MUIM_Application_ReturnID, ES_ID_USE);
+             (ESTagData)gui->app, 2, MUIM_Application_ReturnID, ES_ID_USE);
     DoMethod(cancel, MUIM_Notify, MUIA_Pressed, FALSE,
-             (ESTagData)gui.app, 2, MUIM_Application_ReturnID, ES_ID_CANCEL);
+             (ESTagData)gui->app, 2, MUIM_Application_ReturnID, ES_ID_CANCEL);
 
-    set(gui.win, MUIA_Window_Open, TRUE);
+    set(gui->win, MUIA_Window_Open, TRUE);
+    return 1;
+}
 
-    while ((LONG)(id = DoMethod(gui.app, MUIM_Application_NewInput,
-                               &signals)) !=
-               (LONG)MUIV_Application_ReturnID_Quit) {
-        if (id == ES_ID_SHOW) {
+/* What a button or a menu item asks for. */
+enum { ES_GUI_STAY, ES_GUI_CLOSE, ES_GUI_QUIT };
+
+static int es_gui_handle(struct ESPrefsGui *gui, ULONG id)
+{
+    if ((LONG)id == (LONG)MUIV_Application_ReturnID_Quit) {
+        return ES_GUI_QUIT;
+    }
+    switch (id) {
+    case ES_ID_SHOW:
+        {
             struct Window *window = NULL;
 
-            set(gui.win, MUIA_Window_Open, TRUE);
-            get(gui.win, MUIA_Window_Window, &window);
+#ifdef ES_PREFS_BUILTIN
+            set(gui->app, MUIA_Application_Iconified, FALSE);
+#endif
+            set(gui->win, MUIA_Window_Open, TRUE);
+            get(gui->win, MUIA_Window_Window, &window);
             if (window != NULL) {
                 ScreenToFront(window->WScreen);
                 WindowToFront(window);
                 ActivateWindow(window);
             }
+#ifdef ES_PREFS_BUILTIN
+            /* A message still waits for its answer, and the window sleeps
+             * until it has it: never leave it hidden behind the window. */
+            window = NULL;
+            if (gui->note != NULL) {
+                get(gui->note, MUIA_Window_Window, &window);
+            }
+            if (window != NULL) {
+                WindowToFront(window);
+                ActivateWindow(window);
+            }
+#endif
         }
-        if (id == ES_ID_SAVE || id == ES_ID_USE) {
+        break;
+    case ES_ID_SAVE:
+    case ES_ID_USE:
+        if (es_collect(gui)) {
             int permanent = id == ES_ID_SAVE;
 
-            if (es_collect(&gui)) {
-                if (esp_store(&gui.cfg, &gui.keys, permanent)) {
-                    es_store_offscreen(&gui, permanent);
-                    rc = RETURN_OK;
-                    break;
-                }
-                MUI_RequestA(gui.app, gui.win, 0,
-                             ES_REQ_TEXT(ES_T("EdgeSnap Preferences")),
-                             ES_REQ_TEXT(ES_T("_OK")),
-                             ES_REQ_TEXT(ES_T("The preferences could not be "
-                                              "written.")),
-                             NULL);
+            if (esp_store(&gui->cfg, &gui->keys, permanent)) {
+                return es_store_offscreen(gui, permanent) ? ES_GUI_CLOSE
+                                                          : ES_GUI_STAY;
             }
+            es_ask(gui, ES_T("EdgeSnap Preferences"), ES_T("_OK"), es_ids_ok,
+                   ES_T("The preferences could not be written."), NULL);
         }
-        if (id == ES_ID_ABOUT) {
-            es_about(&gui);
-        }
-        if (id == ES_ID_SUPPORT) {
-            es_support(&gui);
-        }
-        if (id == ES_ID_CANCEL) {
-            rc = RETURN_OK;
-            break;
+        break;
+    case ES_ID_ABOUT:
+        es_about(gui);
+        break;
+    case ES_ID_SUPPORT:
+        es_support(gui);
+        break;
+    case ES_ID_CANCEL:
+        return ES_GUI_CLOSE;
+    case ES_ID_COPY_PATREON:
+    case ES_ID_COPY_KOFI:
+    case ES_ID_NOTE_DONE:
+        es_chosen(gui, (int)id);
+        break;
+    default:
+        break;
+    }
+    return ES_GUI_STAY;
+}
+
+/* The window's life, from the first event to the last. */
+static int es_gui_run(struct ESPrefsGui *gui)
+{
+    ULONG signals = 0;
+
+    for (;;) {
+        ULONG id = DoMethod(gui->app, MUIM_Application_NewInput, &signals);
+        int what = es_gui_handle(gui, id);
+
+        if (what != ES_GUI_STAY) {
+            return what;
         }
         if (signals != 0) {
-            signals = Wait(signals | SIGBREAKF_CTRL_C);
+            signals = Wait(signals | SIGBREAKF_CTRL_C | SIGBREAKF_CTRL_F);
             if ((signals & SIGBREAKF_CTRL_C) != 0) {
-                rc = RETURN_OK;
-                break;
+                /* a Ctrl-F that came with it stays for the next life */
+                SetSignal(signals & SIGBREAKF_CTRL_F, SIGBREAKF_CTRL_F);
+                return ES_GUI_CLOSE;
+            }
+            if ((signals & SIGBREAKF_CTRL_F) != 0) {
+                es_gui_handle(gui, ES_ID_SHOW);
             }
         }
     }
-    if ((LONG)id == (LONG)MUIV_Application_ReturnID_Quit) {
+}
+
+#ifdef ES_PREFS_BUILTIN
+/* ------------------------------------------- inside the commodity */
+
+static struct ESPrefsGui es_gui;
+static struct Task *es_commodity;
+/* The window's process while there is one. It clears this itself, under
+ * Forbid(), as the last thing it does. */
+static struct Task * volatile es_gui_task;
+
+AROS_PROCH(es_gui_process, argptr, argsize, SysBase)
+{
+    AROS_PROCFUNC_INIT
+
+    int what;
+
+    do {
+        what = ES_GUI_CLOSE;
+        if (es_gui_open(&es_gui)) {
+            what = es_gui_run(&es_gui);
+            es_gui_close(&es_gui);
+        } else {
+            DisplayBeep(NULL);
+        }
+        Forbid();
+        if (what == ES_GUI_QUIT) {
+            Signal(es_commodity, SIGBREAKF_CTRL_C);
+        } else if ((SetSignal(0UL, 0UL) & SIGBREAKF_CTRL_F) != 0) {
+            /* asked for again while it was closing */
+            SetSignal(0UL, SIGBREAKF_CTRL_C | SIGBREAKF_CTRL_F);
+            Permit();
+            continue;
+        }
+        es_gui_task = NULL;
+        /* No Permit(): the program must not go before we have left it. */
+        return 0;
+    } while (1);
+
+    AROS_PROCFUNC_EXIT
+}
+
+/* Tell the window's process something, if there is one. */
+static int es_gui_signal(ULONG signal)
+{
+    int there;
+
+    Forbid();
+    there = es_gui_task != NULL;
+    if (there) {
+        Signal(es_gui_task, signal);
+    }
+    Permit();
+    return there;
+}
+
+int esw_open(void)
+{
+    char name[256];
+    struct Process *process;
+
+    if (es_gui_signal(SIGBREAKF_CTRL_F)) {
+        return 1;
+    }
+    es_commodity = FindTask(NULL);
+    es_icon_path[0] = '\0';
+    if (!GetProgramName((STRPTR)name, sizeof(name)) || name[0] == '\0') {
+        const char *task = es_commodity->tc_Node.ln_Name;
+
+        name[0] = '\0';
+        if (task != NULL && strlen(task) < sizeof(name)) {
+            strcpy(name, task);
+        }
+    }
+    if (name[0] == '\0' || GetProgramDir() == 0 ||
+        !NameFromLock(GetProgramDir(), (STRPTR)es_icon_path,
+                      sizeof(es_icon_path)) ||
+        !AddPart((STRPTR)es_icon_path, FilePart((STRPTR)name),
+                 sizeof(es_icon_path))) {
+        es_icon_path[0] = '\0';
+    }
+    Forbid();
+    process = CreateNewProcTags(NP_Entry, (ESTagData)es_gui_process,
+                                NP_Name, (ESTagData)"EdgeSnap preferences",
+                                NP_StackSize, 65536,
+                                TAG_DONE);
+    es_gui_task = (struct Task *)process;
+    Permit();
+    return process != NULL;
+}
+
+void esw_hide(void)
+{
+    es_gui_signal(SIGBREAKF_CTRL_C);
+}
+
+void esw_close(void)
+{
+    while (es_gui_signal(SIGBREAKF_CTRL_C)) {
+        Delay(2);
+    }
+}
+
+#else
+/* ------------------------------------------------------------ main */
+
+int main(int argc, char **argv)
+{
+    static struct ESPrefsGui gui;
+    int rc = RETURN_FAIL;
+
+    (void)es_version_cookie;
+    if (eso_is_command(argc, argv)) {
+        return eso_command(argc, argv);
+    }
+    CxBase = OpenLibrary("commodities.library", 37);
+    if (CxBase == NULL) {
+        return RETURN_FAIL;
+    }
+    es_locale_open();
+    if (es_gui_open(&gui)) {
+        es_gui_run(&gui);
+        es_gui_close(&gui);
         rc = RETURN_OK;
     }
-
-    set(gui.win, MUIA_Window_Open, FALSE);
-    MUI_DisposeObject(gui.app);
     es_locale_close();
-    /* MUI does not free an icon it was given: the program does, after. */
-    if (icon != NULL) {
-        FreeDiskObject(icon);
-    }
-    if (IconBase != NULL) {
-        CloseLibrary(IconBase);
-    }
-    CloseLibrary(MUIMasterBase);
     CloseLibrary(CxBase);
-#ifdef __AROS__
-    CloseLibrary((struct Library *)IntuitionBase);
-#endif
     return rc;
 }
+#endif

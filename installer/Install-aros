@@ -103,7 +103,7 @@ If EXISTS SYS:Documentation
   Set esguidef SYS:Documentation/EdgeSnap.guide
 EndIf
 
-RequestChoice >ENV:EdgeSnapAns "EdgeSnap 0.62 beta" "This installs EdgeSnap:*N*NSYS:WBStartup/EdgeSnap, started at every boot*NSYS:Prefs/EdgeSnap, the settings*NEdgeSnap.guide, the manual, in $esguide" "Install" "Cancel"
+RequestChoice >ENV:EdgeSnapAns "EdgeSnap 0.62 beta" "This installs EdgeSnap:*N*NSYS:WBStartup/EdgeSnap, started at every boot,*N  with its settings window inside*NEdgeSnap.guide, the manual, in $esguide" "Install" "Cancel"
 If WARN
   Skip norequester
 EndIf
@@ -140,22 +140,17 @@ EndIf
 Protect SYS:WBStartup/EdgeSnap +rwed QUIET
 Protect SYS:WBStartup/EdgeSnap.info +rwed QUIET
 
+; The settings window is part of the commodity on AROS. Up to 0.62 it was
+; a program of its own, which this script put into SYS:Prefs: that one
+; goes, or it would stay there as an old copy beside the new window.
 If EXISTS SYS:Prefs/EdgeSnap
   Protect SYS:Prefs/EdgeSnap +rwed QUIET
+  Delete SYS:Prefs/EdgeSnap QUIET
 EndIf
 If EXISTS SYS:Prefs/EdgeSnap.info
   Protect SYS:Prefs/EdgeSnap.info +rwed QUIET
+  Delete SYS:Prefs/EdgeSnap.info QUIET
 EndIf
-Copy $esbuild/EdgeSnapPrefs SYS:Prefs/EdgeSnap QUIET
-If WARN
-  Skip failed
-EndIf
-Copy $esbuild/EdgeSnapPrefs.info SYS:Prefs/EdgeSnap.info QUIET
-If WARN
-  Skip failed
-EndIf
-Protect SYS:Prefs/EdgeSnap +rwed QUIET
-Protect SYS:Prefs/EdgeSnap.info +rwed QUIET
 
 ; The translations, into LOCALE:Catalogs under AROS's names for the
 ; languages, the English ones (Install.script does the same). MakeDir
@@ -244,6 +239,6 @@ If EXISTS T:EdgeSnapInstalled
   EndIf
 EndIf
 If $esdone EQ 1
-  RequestChoice >NIL: "EdgeSnap 0.62 beta" "EdgeSnap is installed: Wanderer starts it from*NSYS:WBStartup at every boot.*NSettings: SYS:Prefs/EdgeSnap*NManual: $esguidef*N*NThe drawer you ran this from can be deleted." "OK"
+  RequestChoice >NIL: "EdgeSnap 0.62 beta" "EdgeSnap is installed: Wanderer starts it from*NSYS:WBStartup at every boot.*NSettings: Show in Exchange, or start it again.*NManual: $esguidef*N*NThe drawer you ran this from can be deleted." "OK"
 EndIf
 Delete >NIL: ENV:EdgeSnapARM ENV:EdgeSnapX86 ENV:EdgeSnapI386 ENV:EdgeSnapAns QUIET

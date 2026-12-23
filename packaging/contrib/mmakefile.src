@@ -13,7 +13,9 @@ EXEDIR := $(AROS_CONTRIB)/Utilities/Workbench/EdgeSnap
 # ES_STATIC_CORE  the engine is linked in, not opened as a library
 # ES_PREFS_IFF    the preferences file is an IFF FORM PREF
 # ES_QUIT_BROKER  "EdgeSnap QUIT" goes through BrokerCommand()
-USER_CPPFLAGS := -DES_STATIC_CORE -DES_PREFS_IFF -DES_QUIT_BROKER
+# ES_PREFS_BUILTIN  the preferences window is part of the commodity
+USER_CPPFLAGS := -DES_STATIC_CORE -DES_PREFS_IFF -DES_QUIT_BROKER \
+    -DES_PREFS_BUILTIN
 
 USER_INCLUDES := \
     -I$(SRCDIR)/$(CURDIR)/core \
@@ -21,24 +23,20 @@ USER_INCLUDES := \
     -I$(SRCDIR)/$(CURDIR)/library \
     -I$(SRCDIR)/$(CURDIR)/prefs
 
-SHARED_FILES := \
-    core/config \
-    core/engine \
-    core/panels \
-    core/prefsiff \
-    core/zones \
-    prefs/es_locale
-
-CX_FILES := \
+FILES := \
     commodity/edgesnap_cx \
+    core/config \
     core/cxopt \
     core/divtokens \
+    core/engine \
     core/gutter \
-    core/registry \
-    library/edgesnap_body
-
-PREFS_FILES := \
     core/offscreen \
+    core/panels \
+    core/prefsiff \
+    core/registry \
+    core/zones \
+    library/edgesnap_body \
+    prefs/es_locale \
     prefs/morphos/edgesnap_prefs \
     prefs/offscreen_sys \
     prefs/prefs_io \
@@ -48,27 +46,20 @@ DATA_FILES := \
     EdgeSnap.guide \
     EdgeSnap.guide.info \
     EdgeSnap.info \
-    EdgeSnapPrefs.info \
     LICENSE
 
 #MM- contrib-workbench : contrib-workbench-edgesnap
 
 #MM- contrib-workbench-edgesnap : \
 #MM     contrib-workbench-edgesnap-cx \
-#MM     contrib-workbench-edgesnap-prefs \
 #MM     contrib-workbench-edgesnap-data \
 #MM     contrib-workbench-edgesnap-catalogs
 
 #MM contrib-workbench-edgesnap-cx : includes linklibs
-#MM contrib-workbench-edgesnap-prefs : includes linklibs
 
 %build_prog mmake=contrib-workbench-edgesnap-cx \
     progname=EdgeSnap targetdir=$(EXEDIR) \
-    files="$(CX_FILES) $(SHARED_FILES)"
-
-%build_prog mmake=contrib-workbench-edgesnap-prefs \
-    progname=EdgeSnapPrefs targetdir=$(EXEDIR) \
-    files="$(PREFS_FILES) $(SHARED_FILES)" uselibs="mui"
+    files="$(FILES)" uselibs="mui"
 
 #MM
 contrib-workbench-edgesnap-data : $(addprefix $(EXEDIR)/,$(DATA_FILES))

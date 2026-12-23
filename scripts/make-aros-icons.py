@@ -8,13 +8,14 @@
 # icons of the package are read badly by AROS's icon.library (one sent
 # the Installer into an illegal access, another had Wanderer open the
 # Install script as a document instead of running the Installer), so
-# the AROS archive gets these instead. The commodity and the
-# preferences icons were drawn for EdgeSnap by Carlo Spadoni
-# (assets/aros/src/*.png, a dual PNG: the selected image follows the
-# first one's IEND, which is where icon.library looks for it); they
-# get the icOn chunk here, after IHDR, with the rest of the image kept
-# byte for byte. The other four are drawn, plainly, until the set
-# covers them too.
+# the AROS archive gets these instead. The commodity's icon was drawn
+# for EdgeSnap by Carlo Spadoni (assets/aros/src/*.png, a dual PNG: the
+# selected image follows the first one's IEND, which is where
+# icon.library looks for it); it gets the icOn chunk here, after IHDR,
+# with the rest of the image kept byte for byte. The other four are
+# drawn, plainly, until the set covers them too. The picture for the
+# preferences program stays in src, unused since that window became
+# part of the commodity on AROS.
 #
 #   python3 scripts/make-aros-icons.py     -> assets/aros/*.info
 #
@@ -92,17 +93,6 @@ def icon_commodity():
     d.rectangle((4, 6, 59, 57), fill=(28, 34, 44, 255), outline=INK)   # the screen
     window(d, (8, 12, 30, 52))                                          # a window at the left half
     d.rectangle((33, 11, 56, 53), outline=ACCENT, width=3)              # the frame where the next lands
-    return im
-
-
-def icon_prefs():
-    im = canvas()
-    d = ImageDraw.Draw(im)
-    window(d, (6, 8, 57, 55))
-    for i, y in enumerate((26, 36, 46)):
-        d.line((12, y, 51, y), fill=(150, 150, 150, 255), width=2)
-        kx = (22, 40, 30)[i]
-        d.ellipse((kx - 4, y - 4, kx + 4, y + 4), fill=ACCENT, outline=INK)
     return im
 
 
@@ -190,7 +180,6 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     emit("EdgeSnap.info", icon_commodity,
          chunk(WBTOOL, stack=65536, tooltypes=ICON.COMMODITY_TOOLTYPES))
-    emit("EdgeSnapPrefs.info", icon_prefs, chunk(WBTOOL, stack=65536))
     # The Install of the AROS archives is installer/Install-aros, a
     # Shell script that IconX runs in the package's drawer: AROS's
     # Installer reads its script from its own icon, never from this one.

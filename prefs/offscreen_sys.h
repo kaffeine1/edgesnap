@@ -57,6 +57,7 @@ int eso_opaque_move(void);
 /*
  * The Shell form, for both preferences programs and the installer:
  *   EdgeSnapPrefs OFFSCREEN QUERY|ON|OFF
+ * (EdgeSnap OFFSCREEN where the window is part of the commodity)
  * eso_is_command() says whether the arguments are that; eso_command()
  * does it and returns the program's return code: QUERY 0 when windows
  * can go past the edge and 5 when not, every form 10 when the system's

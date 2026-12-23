@@ -10,7 +10,9 @@
  * read wherever the settings are read - the icon's tooltypes, Shell
  * arguments, the prefs file - but it is not a snapping setting: the
  * engine, the library and the preferences program never see it, which
- * is why it lives here and not in config.c. Pure C89, host-tested.
+ * is why it lives here and not in config.c. CX_POPUP, the other standard
+ * one, says whether the preferences window opens when EdgeSnap starts.
+ * Pure C89, host-tested.
  */
 
 #ifndef EDGESNAP_CXOPT_H
@@ -33,5 +35,11 @@
  *      ES_CX_PRI_MIN..ES_CX_PRI_MAX; *pri is left alone
  */
 int es_cx_priority_line(const char *line, int *pri);
+
+/*
+ * The same for CX_POPUP: 0 not such a line, 1 with *popup set to 1 for
+ * yes or 0 for no, -1 when the value is neither.
+ */
+int es_cx_popup_line(const char *line, int *popup);
 
 #endif /* EDGESNAP_CXOPT_H */

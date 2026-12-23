@@ -29,6 +29,15 @@ static int pri_of(const char *line, int *rc)
     return pri;
 }
 
+/* The same for CX_POPUP. */
+static int popup_of(const char *line, int *rc)
+{
+    int popup = 99;
+
+    *rc = es_cx_popup_line(line, &popup);
+    return popup;
+}
+
 int main(void)
 {
     int rc;
@@ -89,6 +98,21 @@ int main(void)
     CHECK(rc == 0 && pri == 99);
     CHECK(es_cx_priority_line(0, &pri) == 0);
     CHECK(es_cx_priority_line("CX_PRIORITY=1", 0) == 0);
+
+    /* CX_POPUP: yes or no, nothing else */
+    CHECK(popup_of("CX_POPUP=YES", &rc) == 1 && rc == 1);
+    CHECK(popup_of("cx_popup = no \n", &rc) == 0 && rc == 1);
+    CHECK(popup_of("CxPopup=Yes\r\n", &rc) == 1 && rc == 1);
+    CHECK(popup_of("CX_POPUP=", &rc) == 99 && rc == -1);
+    CHECK(popup_of("CX_POPUP=y", &rc) == 99 && rc == -1);
+    CHECK(popup_of("CX_POPUP=yesterday", &rc) == 99 && rc == -1);
+    CHECK(popup_of("CX_POPUP=no way", &rc) == 99 && rc == -1);
+    CHECK(popup_of("CX_POPUP", &rc) == 99 && rc == 0);
+    CHECK(popup_of("CX_POPKEY=ctrl alt p", &rc) == 99 && rc == 0);
+    CHECK(popup_of("CX_POPUPS=yes", &rc) == 99 && rc == 0);
+    CHECK(popup_of("CX_PRIORITY=1", &rc) == 99 && rc == 0);
+    CHECK(es_cx_popup_line(0, &pri) == 0);
+    CHECK(es_cx_popup_line("CX_POPUP=yes", 0) == 0);
 
     if (g_failures != 0) {
         printf("cxopt_test: %d failure(s)\n", g_failures);

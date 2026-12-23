@@ -36,10 +36,10 @@ docker run -i --rm -v "$VOLUME:/w" "$IMAGE" bash -c "
         GENMODULE='$TOOLS/genmodule' \
         OUT=build/aros-x86_64-v1 clean all >&2
     tar -C build/aros-x86_64-v1 -cf - edgesnap.library EdgeSnap \
-        EdgeSnapPrefs esnaptest sidebyside
+        esnaptest sidebyside
 " | tar -xf - -C "$OUT"
 
-for b in edgesnap.library EdgeSnap EdgeSnapPrefs esnaptest sidebyside; do
+for b in edgesnap.library EdgeSnap esnaptest sidebyside; do
     f="$OUT/$b"
     file "$f" | grep -q "x86-64.*AROS Research Operating System" \
         || { echo "ERROR: $b is not an AROS x86_64 binary" >&2; exit 1; }

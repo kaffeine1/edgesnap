@@ -1,8 +1,8 @@
 # EdgeSnap
 
 Window snapping for Wanderer: drag a window to an edge or a corner of the
-screen and it fills that half or quarter. EdgeSnap is a commodity with a
-Zune preferences window.
+screen and it fills that half or quarter. EdgeSnap is a commodity: Show in
+Exchange opens its preferences window, made with Zune.
 
 - Author: Michele Dipace <michele.dipace@kaffeine.net>
 - Licence: MIT, see LICENSE
@@ -16,4 +16,4 @@ FlexCat takes them. Fixes are welcome here and in the home repository; an
 update of this directory is made there with `scripts/make-contrib.sh`.
 
 Metatargets: `contrib-workbench-edgesnap` for everything, or
-`contrib-workbench-edgesnap-cx`, `-prefs`, `-data` and `-catalogs`.
+`contrib-workbench-edgesnap-cx`, `-data` and `-catalogs`.

@@ -637,9 +637,8 @@ takes its settings from the tooltypes and prints nothing.
 Nothing goes to `LIBS:` on AROS. The commodity there has the engine
 linked in (`ES_STATIC_CORE`), so the package is a drawer that runs from
 wherever it is put: the tooltypes come from the icon beside the
-commodity, the preferences window is the `EdgeSnapPrefs` beside it when
-`SYS:Prefs/EdgeSnap` is missing, and the catalogs are found in
-`PROGDIR:Catalogs`. An `edgesnap.library` left in `LIBS:` by a version
+commodity, the preferences window is part of the program (see below),
+and the catalogs are found in `PROGDIR:Catalogs`. An `edgesnap.library` left in `LIBS:` by a version
 up to 0.61 is not touched, because another program may be using it. The
 library for AROS is an optional archive of its own, for programs that
 want the API: `scripts/make-aros-library.sh` packs it with `esnaptest`,
@@ -1338,6 +1337,23 @@ of this verification.
   MUI's SingleTask/DoubleStart brings an existing window forward;
   ReAction publishes a named port and a second instance signals it
   under `Forbid`. Hide does nothing to another program's window.
+
+  On AROS the window has been part of the commodity since the version
+  after 0.62, asked for by an AROS developer when EdgeSnap was proposed
+  for contrib: there Exchange's Show opens a commodity's own window.
+  `prefs/morphos/edgesnap_prefs.c` is linked in with `ES_PREFS_BUILTIN`,
+  behind the three calls of `prefs/prefs_window.h`. The window runs in a
+  process of its own, not in the commodity's event loop. In the loop it
+  worked until a gadget had the focus: pressing another window's title
+  bar takes the focus away, Zune redraws the gadget, and AROS holds the
+  layers from that press to the release, so the commodity's task waited
+  through the whole drag and the window did not snap (x86_64, nightly of
+  2026-12-15). Ctrl-F brings the window to the front, Ctrl-C closes it,
+  and the process clears its own pointer under `Forbid` as the last thing
+  it does, so the program never leaves before it. A message (About, a
+  refused hotkey) is one more window of the application instead of
+  `MUI_RequestA`, which would keep Exchange's Remove and the installer
+  waiting for an answer.
 
 - **An ARexx port, `EDGESNAP`.** The 1.0 stage asks for a second real
   client, and a port is the Amiga's own: a script, a dock button or a

@@ -44,7 +44,9 @@
 #include <exec/tasks.h>
 #include <dos/dos.h>       /* RETURN_*, SIGBREAKF_CTRL_C                */
 #include <dos/notify.h>    /* StartNotify: prefs that change while we run */
+#ifndef ES_PREFS_BUILTIN
 #include <dos/dostags.h>   /* SystemTags: the preferences window        */
+#endif
 #include <dos/rdargs.h>    /* ReadArgs on an ARexx command line         */
 #include <devices/inputevent.h>
 #include <libraries/commodities.h>
@@ -86,6 +88,10 @@
 #include "registry.h"
 #include "config.h"
 #include "cxopt.h"
+#ifdef ES_PREFS_BUILTIN
+#include "offscreen_sys.h"  /* EdgeSnap OFFSCREEN, from a Shell           */
+#include "prefs_window.h"   /* the preferences window, in this program    */
+#endif
 #if defined(ES_PREFS_IFF)
 #include "prefsiff.h"
 #endif
@@ -603,6 +609,7 @@ static CxObj *g_broker;   /* ours, once CxBroker has given it */
 /* CX_PRIORITY: the broker's priority, from the same places as the
  * settings (see core/cxopt.h). Only the commodity knows about it. */
 static int g_cx_pri = ES_CX_PRI_DEFAULT;
+static int g_cx_popup;    /* CX_POPUP: open the preferences at the start */
 static struct MsgPort *g_hotkey_port;
 static CxObj *g_hotkey_filter[ES_HOTKEY_COUNT];
 
@@ -622,6 +629,9 @@ static void spike_config_line(const char *line, const char *src)
 {
     int rc = es_cx_priority_line(line, &g_cx_pri);
 
+    if (rc == 0) {
+        rc = es_cx_popup_line(line, &g_cx_popup);
+    }
     if (rc < 0) {
         spike_out("edgesnap: %s: bad value: %s\n", src, line);
         return;
@@ -806,6 +816,7 @@ static void spike_config_load(int argc, char **argv)
     g_argv = argv;
 
     g_cx_pri = ES_CX_PRI_DEFAULT;
+    g_cx_popup = 0;
     es_config_defaults(&g_cfg);
     es_hotkeys_defaults(&g_keys);
     if (!spike_config_load_file(ES_PREFS_ENV)) {
@@ -3732,17 +3743,30 @@ static void spike_hotkeys_print(void)
     }
 }
 
+#ifdef ES_PREFS_BUILTIN
 /*
- * The preferences window is a program of its own, where the installers
- * put it on every system: Exchange's Show, the popkey and the ARexx port
- * all open it here. It is started through the Shell and left to run,
+ * On AROS the preferences window is part of the commodity, as in the
+ * system's own: Exchange's Show, the popkey, the ARexx port and a second
+ * start all come here. It saves the file like any editor, and the notify
+ * on ENV: brings the new settings back to us.
+ */
+static void spike_open_prefs(void)
+{
+    if (!esw_open()) {
+        spike_out("edgesnap: could not start the preferences\n");
+    }
+}
+#else
+/*
+ * On AmigaOS 4 and MorphOS the preferences window is a program of its
+ * own, where the installer puts it: Exchange's Show, the popkey and the
+ * ARexx port all open it here. It is started through the Shell and left to run,
  * so nothing here waits for it and it reaches us the way any editor of
  * the file does. A missing program is said, since an asynchronous start
  * would fail in a Shell nobody sees.
  *
  * Without an installer the two programs stay side by side in one
- * drawer: AROS's package manager (apkg) puts them in
- * SYS:Packages/edgesnap and nothing in SYS:Prefs. So when there is no
+ * drawer, as the archive has them. So when there is no
  * SYS:Prefs/EdgeSnap, the EdgeSnapPrefs beside this program is
  * opened instead.
  */
@@ -3802,6 +3826,7 @@ static void spike_open_prefs(void)
         spike_out("edgesnap: could not start the preferences\n");
     }
 }
+#endif
 
 static void spike_divider_sync(void);
 
@@ -4827,6 +4852,11 @@ int main(int argc, char **argv)
 
     (void)es_stack_cookie;
     (void)es_version_cookie;
+#ifdef ES_PREFS_BUILTIN
+    if (eso_is_command(argc, argv)) {
+        return eso_command(argc, argv);
+    }
+#endif
     spike_config_load(argc, argv);
 
     if (!spike_open_libs()) {
@@ -5020,6 +5050,9 @@ int main(int argc, char **argv)
         spike_out("edgesnap: no ARexx port (rexxsyslib.library)\n");
     }
     spike_dump_windows();
+    if (g_cx_popup) {
+        spike_open_prefs();
+    }
 
     port_mask = 1UL << port->mp_SigBit;
     engine_mask = g_shared.engine_sigmask;
@@ -5070,7 +5103,11 @@ int main(int argc, char **argv)
                         /* Another instance tried to start. Only "QUIT"
                          * means stop; a plain second launch just gets
                          * refused, and we carry on. */
-#if !defined(ES_QUIT_BROKER)
+#ifdef ES_PREFS_BUILTIN
+                        /* QUIT comes as CXCMD_KILL here, so this is a
+                         * second start: it shows the window. */
+                        spike_open_prefs();
+#elif !defined(ES_QUIT_BROKER)
                         if (spike_quit_requested()) {
                             spike_out("edgesnap: asked to quit\n");
                             running = 0;
@@ -5081,7 +5118,10 @@ int main(int argc, char **argv)
                         spike_open_prefs();
                         break;
                     case CXCMD_DISAPPEAR:
-                        /* Another program owns the preferences window. */
+#ifdef ES_PREFS_BUILTIN
+                        esw_hide();
+#endif
+                        /* elsewhere another program owns the window */
                         break;
                     case CXCMD_DISABLE:
                         spike_set_enabled(0);
@@ -5130,6 +5170,9 @@ out:
      * what its commands use.
      */
     spike_rexx_close();
+#ifdef ES_PREFS_BUILTIN
+    esw_close();
+#endif
     if (broker != NULL) {
         ActivateCxObj(broker, 0L);
     }

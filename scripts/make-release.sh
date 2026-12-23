@@ -103,11 +103,11 @@ newest_name=${newest#* }
 stale=0
 for b in os4/EdgeSnap os4/edgesnap.library os4/EdgeSnapPrefs os4/esnaptest \
          morphos/EdgeSnap morphos/edgesnap.library morphos/EdgeSnapPrefs morphos/esnaptest \
-         aros-x86_64/EdgeSnap aros-x86_64/edgesnap.library aros-x86_64/EdgeSnapPrefs aros-x86_64/esnaptest \
-         aros-aarch64/EdgeSnap aros-aarch64/edgesnap.library aros-aarch64/EdgeSnapPrefs aros-aarch64/esnaptest \
-         aros-arm64-new/EdgeSnap aros-arm64-new/edgesnap.library aros-arm64-new/EdgeSnapPrefs aros-arm64-new/esnaptest \
-         aros-x86_64-v1/EdgeSnap aros-x86_64-v1/edgesnap.library aros-x86_64-v1/EdgeSnapPrefs aros-x86_64-v1/esnaptest \
-         aros-i386/EdgeSnap aros-i386/edgesnap.library aros-i386/EdgeSnapPrefs aros-i386/esnaptest; do
+         aros-x86_64/EdgeSnap aros-x86_64/edgesnap.library aros-x86_64/esnaptest \
+         aros-aarch64/EdgeSnap aros-aarch64/edgesnap.library aros-aarch64/esnaptest \
+         aros-arm64-new/EdgeSnap aros-arm64-new/edgesnap.library aros-arm64-new/esnaptest \
+         aros-x86_64-v1/EdgeSnap aros-x86_64-v1/edgesnap.library aros-x86_64-v1/esnaptest \
+         aros-i386/EdgeSnap aros-i386/edgesnap.library aros-i386/esnaptest; do
     f="$ROOT/build/$b"
     if [ ! -f "$f" ]; then
         echo "ERROR: build/$b is missing" >&2
@@ -191,16 +191,10 @@ EdgeSnap/mos/EdgeSnapPrefs
 EdgeSnap/mos/EdgeSnapPrefs.info
 EdgeSnap/aros64/EdgeSnap
 EdgeSnap/aros64/EdgeSnap.info
-EdgeSnap/aros64/EdgeSnapPrefs
-EdgeSnap/aros64/EdgeSnapPrefs.info
 EdgeSnap/aarch64/EdgeSnap
 EdgeSnap/aarch64/EdgeSnap.info
-EdgeSnap/aarch64/EdgeSnapPrefs
-EdgeSnap/aarch64/EdgeSnapPrefs.info
 EdgeSnap/i386/EdgeSnap
 EdgeSnap/i386/EdgeSnap.info
-EdgeSnap/i386/EdgeSnapPrefs
-EdgeSnap/i386/EdgeSnapPrefs.info
 "
 missing=0
 for f in $MANIFEST; do
@@ -285,8 +279,8 @@ package_readme 'i386-aros' "$I386"
 # the classic Workbench ones, which AROS's icon.library reads badly:
 # one sent the Installer into an illegal access, another had Wanderer
 # open the Install script as a document. Made by
-# scripts/make-aros-icons.py: the commodity and the prefs icons from a
-# contributed AROS One style set, the rest drawn until the set covers them.
+# scripts/make-aros-icons.py: the commodity's icon from a contributed
+# AROS One style set, the rest drawn until the set covers them.
 cp "$ROOT/assets/aros/EdgeSnapDrawer.info"   "$AROS/EdgeSnap.info"
 cp "$ROOT/assets/aros/Install.info"          "$AROS/EdgeSnap/Install.info"
 cp "$ROOT/assets/aros/EdgeSnap.guide.info"   "$AROS/EdgeSnap/EdgeSnap.guide.info"
@@ -312,10 +306,8 @@ X64V1="$ROOT/build/release-aros-x86_64-v1"
 rm -rf "$ARMNEW" "$X64V1"
 cp -R "$ARM" "$ARMNEW"
 cp -R "$AROS" "$X64V1"
-for b in EdgeSnap EdgeSnapPrefs; do
-    cp "$ROOT/build/aros-arm64-new/$b" "$ARMNEW/EdgeSnap/aarch64/$b"
-    cp "$ROOT/build/aros-x86_64-v1/$b" "$X64V1/EdgeSnap/aros64/$b"
-done
+cp "$ROOT/build/aros-arm64-new/EdgeSnap" "$ARMNEW/EdgeSnap/aarch64/EdgeSnap"
+cp "$ROOT/build/aros-x86_64-v1/EdgeSnap" "$X64V1/EdgeSnap/aros64/EdgeSnap"
 # A copy that kept its sibling's build would be the wrong archive.
 for d in "$ARMNEW" "$X64V1"; do
     if cmp -s "$d/EdgeSnap/aarch64/EdgeSnap" "$ARM/EdgeSnap/aarch64/EdgeSnap" || \

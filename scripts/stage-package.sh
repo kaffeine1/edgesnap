@@ -62,15 +62,14 @@ fi
 # AROS x86_64: built on the bench (scripts/build-aros.sh brings the
 # binaries back), with icons in AROS's own PNG format beside the
 # programs; the installer puts the commodity into SYS:WBStartup
-# there, so its icon travels with it.
+# there, so its icon travels with it. No EdgeSnapPrefs on AROS: the
+# preferences window is part of the commodity.
 mkdir -p "$DEST/aros64"
 if [ -f "$ROOT/build/aros-x86_64/EdgeSnap" ]; then
     cp "$ROOT/build/aros-x86_64/EdgeSnap"          "$DEST/aros64/EdgeSnap"
-    cp "$ROOT/build/aros-x86_64/EdgeSnapPrefs"     "$DEST/aros64/EdgeSnapPrefs"
     # Icons in AROS's own format (scripts/make-aros-icons.py): the
     # classic ones are read badly by AROS's icon.library.
     cp "$ROOT/assets/aros/EdgeSnap.info"           "$DEST/aros64/EdgeSnap.info"
-    cp "$ROOT/assets/aros/EdgeSnapPrefs.info"      "$DEST/aros64/EdgeSnapPrefs.info"
 else
     echo "WARNING: no AROS build - aros64/ left empty" >&2
 fi
@@ -82,9 +81,7 @@ fi
 mkdir -p "$DEST/aarch64"
 if [ -f "$ROOT/build/aros-aarch64/EdgeSnap" ]; then
     cp "$ROOT/build/aros-aarch64/EdgeSnap"          "$DEST/aarch64/EdgeSnap"
-    cp "$ROOT/build/aros-aarch64/EdgeSnapPrefs"     "$DEST/aarch64/EdgeSnapPrefs"
     cp "$ROOT/assets/aros/EdgeSnap.info"            "$DEST/aarch64/EdgeSnap.info"
-    cp "$ROOT/assets/aros/EdgeSnapPrefs.info"       "$DEST/aarch64/EdgeSnapPrefs.info"
 else
     echo "WARNING: no AROS aarch64 build - aarch64/ left empty" >&2
 fi
@@ -96,9 +93,7 @@ fi
 mkdir -p "$DEST/i386"
 if [ -f "$ROOT/build/aros-i386/EdgeSnap" ]; then
     cp "$ROOT/build/aros-i386/EdgeSnap"          "$DEST/i386/EdgeSnap"
-    cp "$ROOT/build/aros-i386/EdgeSnapPrefs"     "$DEST/i386/EdgeSnapPrefs"
     cp "$ROOT/assets/aros/EdgeSnap.info"         "$DEST/i386/EdgeSnap.info"
-    cp "$ROOT/assets/aros/EdgeSnapPrefs.info"    "$DEST/i386/EdgeSnapPrefs.info"
 else
     echo "WARNING: no AROS i386 build - i386/ left empty" >&2
 fi
@@ -207,8 +202,7 @@ icon's tooltypes or on the command line, sets the commodity's priority.
 Since 0.61 there are two more archives, for the AROS of the current
 sources, AROS64-v1 and AROS-aarch64-new, and EdgeSnap can live in a
 drawer of its own, as AROS's package manager (apkg, PkgManager)
-installs it: when there is no SYS:Prefs/EdgeSnap, Exchange's Show and
-the popkey open the EdgeSnapPrefs beside the commodity.
+installs it.
 
 Since 0.6, the preferences window and the commodity speak Italian, German,
 French and Spanish when the system does, as set in the Locale
@@ -303,7 +297,7 @@ grabbed, not only a thin strip in its middle.
 
 A corner is now the corner itself. If you saved EdgeSnap's preferences
 with an earlier version, they keep the corner size they had, 4, a band
-along each side: set Corner size to 0 in SYS:Prefs/EdgeSnap for the
+along each side: set Corner size to 0 in the preferences for the
 corners as they come now.
 
 A window that may not go past the edge of the screen keeps the pointer

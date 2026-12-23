@@ -42,6 +42,13 @@
 #error "offscreen_sys.c is for MorphOS, AROS and AmigaOS 4"
 #endif
 
+/* The program these words are given to. */
+#if defined(ES_PREFS_BUILTIN)
+#define ESO_PROGRAM "EdgeSnap"
+#else
+#define ESO_PROGRAM "EdgeSnapPrefs"
+#endif
+
 static unsigned char eso_buf[ES_OFFS_FILE_MAX];
 static unsigned char eso_out[ES_OFFS_FILE_MAX];
 
@@ -252,7 +259,7 @@ int eso_command(int argc, char **argv)
     int state = eso_query(0);
 
     if (state < 0 || eso_query(1) < 0) {
-        Printf((CONST_STRPTR)"EdgeSnapPrefs: the %s preferences file of %s "
+        Printf((CONST_STRPTR)ESO_PROGRAM ": the %s preferences file of %s "
                "is not one this program can read\n",
                (ESTagData)ESO_EDITOR, (ESTagData)ESO_NAME);
         return RETURN_ERROR;
@@ -265,7 +272,7 @@ int eso_command(int argc, char **argv)
     if (argc >= 3 && (eso_word(argv[2], "ON") || eso_word(argv[2], "OFF"))) {
         state = eso_word(argv[2], "ON");
         if (!eso_set(state, 1, 1)) {
-            Printf((CONST_STRPTR)"EdgeSnapPrefs: the %s preferences file of "
+            Printf((CONST_STRPTR)ESO_PROGRAM ": the %s preferences file of "
                    "%s could not be written\n",
                    (ESTagData)ESO_EDITOR, (ESTagData)ESO_NAME);
             return RETURN_ERROR;
@@ -274,6 +281,6 @@ int eso_command(int argc, char **argv)
                (ESTagData)(state ? "yes" : "no"));
         return RETURN_OK;
     }
-    Printf((CONST_STRPTR)"EdgeSnapPrefs OFFSCREEN QUERY|ON|OFF\n");
+    Printf((CONST_STRPTR)ESO_PROGRAM " OFFSCREEN QUERY|ON|OFF\n");
     return RETURN_ERROR;
 }

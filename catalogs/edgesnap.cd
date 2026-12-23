@@ -218,3 +218,5 @@ MSG_NONE (103//)
 none
 MSG_DRAG_WINDOWS_TO_THE_EDGES (104//)
 Drag windows to the edges to tile them
+MSG_HIDE (105//)
+Hide

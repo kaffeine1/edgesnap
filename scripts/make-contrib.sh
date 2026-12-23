@@ -68,7 +68,6 @@ for f in catalogs/*.ct; do
 done
 put LICENSE
 put assets/aros/EdgeSnap.info EdgeSnap.info
-put assets/aros/EdgeSnapPrefs.info EdgeSnapPrefs.info
 put assets/aros/EdgeSnap.guide.info EdgeSnap.guide.info
 
 # The guide, with the page about installing replaced: there is no

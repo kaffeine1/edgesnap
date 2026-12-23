@@ -65,9 +65,11 @@ If you prefer a one-time contribution, you can [support my work on Ko-fi](https:
   active window or on one named by a `TITLE` pattern;
 - it is a commodity: it starts with the system, and Exchange enables,
   disables or removes it like any other;
-- a preferences window in `SYS:Prefs`, native on each system; the same
-  settings work as icon tooltypes, in `ENVARC:EdgeSnap.prefs` and on
-  the command line (`EdgeSnap ZONES=halves EDGEPX=24`).
+- a preferences window, native on each system: in `SYS:Prefs` on
+  AmigaOS 4 and MorphOS, inside the commodity on AROS, where Exchange's
+  Show or starting EdgeSnap again opens it; the same settings work as
+  icon tooltypes, in `ENVARC:EdgeSnap.prefs` and on the command line
+  (`EdgeSnap ZONES=halves EDGEPX=24`).
 
 ## Installing
 
@@ -78,16 +80,15 @@ the AROS Archives and the
 each AROS processor.
 
 Unpack it and double-click Install. The installer recognises the
-system and asks before doing anything. It puts the preferences in
-`SYS:Prefs` and, on AmigaOS 4 and MorphOS, the library in `LIBS:`; on
-AROS the commodity has the engine linked in and needs no library. On MorphOS the commodity goes to
-`C:` with one line in `S:User-Startup`. On AmigaOS 4 it goes to
+system and asks before doing anything. On AmigaOS 4 and MorphOS it puts
+the preferences in `SYS:Prefs` and the library in `LIBS:`; on AROS both
+are inside the commodity. On MorphOS the commodity goes to `C:` with one
+line in `S:User-Startup`. On AmigaOS 4 it goes to
 `SYS:Utilities/Commodities`, and the installer asks whether it starts
 from `S:User-Startup` or from Workbench's start list
 (`SYS:Prefs/WBStartup`). On AROS it goes to `SYS:WBStartup` with its
-icon. On AROS for the Raspberry Pi
-and on 32-bit AROS, whose Installer copies nothing, Install does the
-work itself.
+icon. On AROS for the Raspberry Pi and on 32-bit AROS, whose Installer
+copies nothing, Install does the work itself.
 
 Updating is installing again: the running copy is stopped and the new
 library takes over without a reboot. `EdgeSnap.guide` in the package

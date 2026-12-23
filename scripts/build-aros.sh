@@ -5,7 +5,7 @@
 # Build the AROS x86_64 lane on the hosted bench and bring the binaries
 # back. The Mac cannot cross-build this target: a binary linked here
 # dies before main on the real system (sibling project, 2026-06).
-#   scripts/build-aros.sh            -> build/aros-x86_64/{EdgeSnap,EdgeSnapPrefs}
+#   scripts/build-aros.sh            -> build/aros-x86_64/EdgeSnap
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -32,7 +32,7 @@ mkdir -p "$ROOT/include/aros"
 scp -q -r -i "$KEY" "$HOST:$WS/build/aros-x86_64/gen/include/." "$ROOT/include/aros/"
 cp "$ROOT/build/aros-x86_64/gen/edgesnap_lib.fd" "$ROOT/include/aros/" 2>/dev/null || \
     scp -q -i "$KEY" "$HOST:$WS/build/aros-x86_64/gen/edgesnap_lib.fd" "$ROOT/include/aros/"
-for b in edgesnap.library EdgeSnap EdgeSnapPrefs esnaptest sidebyside; do
+for b in edgesnap.library EdgeSnap esnaptest sidebyside; do
     scp -q -i "$KEY" "$HOST:$WS/build/aros-x86_64/$b" "$ROOT/build/aros-x86_64/$b"
     file "$ROOT/build/aros-x86_64/$b" | grep -q "AROS Research Operating System" \
         || { echo "ERROR: $b is not an AROS binary" >&2; exit 1; }

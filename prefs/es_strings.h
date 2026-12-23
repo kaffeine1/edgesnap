@@ -39,6 +39,7 @@ static const struct {
     { "Extra space left free at the top edge.", 72 },
     { "Fill the usable screen area.", 82 },
     { "Glide into place", 61 },
+    { "Hide", 105 },
     { "Hold to ignore zones", 45 },
     { "Hotkeys", 76 },
     { "How close to an edge the pointer must come, in pixels.", 51 },
@@ -114,6 +115,6 @@ static const struct {
     { "none", 103 },
 };
 
-#define ES_STRINGS_COUNT 103
+#define ES_STRINGS_COUNT 104
 
 #endif /* ES_STRINGS_H */

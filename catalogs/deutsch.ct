@@ -312,3 +312,6 @@ keine
 MSG_DRAG_WINDOWS_TO_THE_EDGES
 Fenster an den Rand ziehen und andocken
 ; Drag windows to the edges to tile them
+MSG_HIDE
+Verbergen
+; Hide

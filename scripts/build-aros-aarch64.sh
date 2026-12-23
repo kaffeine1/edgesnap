@@ -5,7 +5,7 @@
 # Build the AROS aarch64 lane (native Raspberry Pi) on the hosted bench
 # and bring the binaries back, as scripts/build-aros.sh does for x86_64.
 #   scripts/build-aros-aarch64.sh   -> build/aros-aarch64/{edgesnap.library,
-#                                      EdgeSnap,EdgeSnapPrefs,esnaptest,sidebyside}
+#                                      EdgeSnap,esnaptest,sidebyside}
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
@@ -35,7 +35,7 @@ $SSH "$HOST" "cd '$WS' && make -f Makefile.aros-aarch64 \
     OUT='build/$LANE' clean all"
 
 mkdir -p "$ROOT/build/$LANE"
-for b in edgesnap.library EdgeSnap EdgeSnapPrefs esnaptest sidebyside; do
+for b in edgesnap.library EdgeSnap esnaptest sidebyside; do
     scp -q -i "$KEY" "$HOST:$WS/build/$LANE/$b" "$ROOT/build/$LANE/$b"
     file "$ROOT/build/$LANE/$b" | grep -q "ARM aarch64.*AROS Research Operating System" \
         || { echo "ERROR: $b is not an AROS aarch64 binary" >&2; exit 1; }

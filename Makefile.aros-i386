@@ -22,7 +22,7 @@ SDK_GCC_ROOT ?= $(AROS_TOOLCHAIN)/lib/gcc/i386-aros/6.5.0
 CFLAGS ?= -Wall -Wextra -O2
 override CFLAGS += --sysroot="$(SDK_ROOT)" -fno-common \
 	-fno-asynchronous-unwind-tables -fno-unwind-tables \
-	-D__AROS__ -DES_PREFS_IFF -DES_QUIT_BROKER -Icore -Iinclude -Ilibrary \
+	-D__AROS__ -DES_PREFS_IFF -DES_QUIT_BROKER -DES_PREFS_BUILTIN -Icore -Iinclude -Ilibrary \
 	-Iprefs
 
 OUT := build/aros-i386
@@ -38,7 +38,9 @@ LIB_GEN := $(GEN)/edgesnap_start.c $(GEN)/edgesnap_end.c
 # STATIC=0 builds it as a client of the library, as on OS4 and MorphOS.
 STATIC ?= 1
 CX_SRC := commodity/edgesnap_cx.c core/config.c core/cxopt.c core/panels.c \
-	core/zones.c core/engine.c prefs/es_locale.c core/prefsiff.c
+	core/zones.c core/engine.c prefs/es_locale.c core/prefsiff.c \
+	prefs/morphos/edgesnap_prefs.c prefs/prefs_io.c prefs/offscreen_sys.c \
+	core/offscreen.c prefs/support.c
 ifeq ($(STATIC),1)
 CX_SRC += library/edgesnap_body.c core/registry.c core/gutter.c \
 	core/divtokens.c
@@ -48,19 +50,13 @@ else
 CX_FLAGS := -I"$(GEN)/include"
 CX_DEPS := $(GEN)/edgesnap_start.c
 endif
-PREFS_SRC := prefs/morphos/edgesnap_prefs.c prefs/prefs_io.c \
-	core/config.c core/engine.c core/zones.c core/panels.c \
-	prefs/offscreen_sys.c core/offscreen.c prefs/support.c prefs/es_locale.c \
-	core/prefsiff.c
-
 # A module links without the program startup and without a C runtime.
 MODULE_LDFLAGS ?= -nostartfiles -nostdlib -L"$(SDK_ROOT)/lib" -L"$(SDK_GCC_ROOT)"
 MODULE_LIBS ?= -Wl,--start-group -llibinit -lautoinit -lamiga -laros -lgcc -Wl,--end-group
 
 .PHONY: all clean
 
-all: $(OUT)/edgesnap.library $(OUT)/EdgeSnap $(OUT)/EdgeSnapPrefs $(OUT)/esnaptest \
-     $(OUT)/sidebyside
+all: $(OUT)/edgesnap.library $(OUT)/EdgeSnap $(OUT)/esnaptest $(OUT)/sidebyside
 
 define aros-link
 	mkdir -p "$(dir $@)"
@@ -86,7 +82,11 @@ $(OUT)/edgesnap.library: $(GEN)/edgesnap_start.c $(LIB_SRC)
 		-Wl,--undefined=EdgeSnap_1_EdgeSnap_OpenLib $(MODULE_LIBS)
 	@strings "$@" | grep -F '$$VER: ' | head -1
 
-$(OUT)/EdgeSnap: $(CX_SRC) $(CX_DEPS)
+# The preferences window is in the commodity too. The varargs
+# MUI_NewObject/MUI_MakeObject are not in muimaster.library itself on
+# AROS: they are link-time wrappers in libmui.a.
+$(OUT)/EdgeSnap: LDLIBS := -lmui $(LDLIBS)
+$(OUT)/EdgeSnap: $(CX_SRC) $(CX_DEPS) $(wildcard core/*.h prefs/*.h include/*.h)
 	$(call aros-link,$(CX_FLAGS),$(CX_SRC))
 
 $(OUT)/esnaptest: tools/esnaptest.c $(GEN)/edgesnap_start.c
@@ -95,11 +95,6 @@ $(OUT)/esnaptest: tools/esnaptest.c $(GEN)/edgesnap_start.c
 # The worked example of the SDK, a small layout client.
 $(OUT)/sidebyside: examples/sidebyside.c $(GEN)/edgesnap_start.c
 	$(call aros-link,-I"$(GEN)/include",examples/sidebyside.c)
-
-# MUI_NewObject/MUI_MakeObject are link-time wrappers in libmui.a.
-$(OUT)/EdgeSnapPrefs: LDLIBS := -lmui $(LDLIBS)
-$(OUT)/EdgeSnapPrefs: $(PREFS_SRC) $(wildcard core/*.h prefs/*.h include/*.h)
-	$(call aros-link,,$(PREFS_SRC))
 
 clean:
 	rm -rf "$(OUT)"

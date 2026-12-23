@@ -184,8 +184,7 @@ Since 0.61 there are two more archives, for the AROS of the current
 sources: x86_64 with ABIv1 (nightly builds, AROS.games) and the Raspberry
 Pi's AROS built on 24 November 2026 or later. EdgeSnap can also live in a
 drawer of its own, as AROS's package manager (apkg, PkgManager) installs
-it: when there is no SYS:Prefs/EdgeSnap, Exchange's Show and the popkey
-open the EdgeSnapPrefs beside the commodity.
+it.
 
 Since 0.6, the preferences window and the commodity speak Italian, German,
 French and Spanish when the system does, as set in the Locale
@@ -284,10 +283,10 @@ Report it here, or to the address at the top of this file:
 """ % (VERSION, URL)),
     ("INSTALLING", """
 Unpack the archive and double-click Install. It recognises the system,
-proposes the matching build, and asks before doing anything: the
-preferences window goes to SYS:Prefs/ and, on AmigaOS 4 and MorphOS, the
-library to LIBS:. On MorphOS the
-commodity goes to C: with a line in S:User-Startup. On AmigaOS 4 it goes
+proposes the matching build, and asks before doing anything. On AmigaOS 4
+and MorphOS the preferences window goes to SYS:Prefs/ and the library to
+LIBS:; on AROS both are inside the commodity. On MorphOS the commodity
+goes to C: with a line in S:User-Startup. On AmigaOS 4 it goes
 to SYS:Utilities/Commodities, and the installer asks whether it starts
 from S:User-Startup or from Workbench's start list (SYS:Prefs/WBStartup);
 a copy left in C: by an older version is removed. On AROS it goes to
@@ -314,9 +313,10 @@ running copy is stopped and replaced, with no reboot.
     manager do what the hotkeys do: rx "ADDRESS EDGESNAP 'SNAP LEFT'".
   - "Push against an edge" in the preferences sets how far pushing a
     window held at an edge counts as reaching it; 0 turns that off.
-  - Settings live in SYS:Prefs/EdgeSnap, native on each system: ReAction
-    on AmigaOS 4, MUI on MorphOS, Zune on AROS. EdgeSnap follows changes
-    at once, without being restarted.
+  - Settings live in SYS:Prefs/EdgeSnap on AmigaOS 4 (ReAction) and
+    MorphOS (MUI). On AROS the window (Zune) is part of the commodity:
+    Show in Exchange opens it, and so does starting EdgeSnap again.
+    EdgeSnap follows changes at once, without being restarted.
   - The preferences and the commodity follow the language set in the
     Locale preferences: Italian, German, French, Spanish or English.
   - Exchange enables, disables or removes it, as with any commodity.

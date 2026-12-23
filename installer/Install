@@ -79,6 +79,8 @@
 ; together at the exit below
 (set #done-mid
   (cat "    SYS:Prefs/EdgeSnap\n"))
+; on AROS the preferences window is part of the commodity
+(set #done-mid-aros "")
 
 ; The line that starts the commodity is named in here, and it differs
 ; on AROS, so this text is put together at the end, once the system is
@@ -87,6 +89,8 @@
   (cat "\nIt starts with the system. By hand: "))
 (set #done-tail-2
   (cat "\nSettings: SYS:Prefs/EdgeSnap, followed at once."))
+(set #done-tail-2-aros
+  (cat "\nSettings: Show in Exchange, or start it again."))
 
 ; Nothing here installs into @default-dest: the library, the commodity,
 ; the preferences window and the template each go to an absolute
@@ -183,15 +187,15 @@
 (if (= #system 2)
     (
       (set #cmdsrc "aros64/EdgeSnap")
-      (set #prefssrc "aros64/EdgeSnapPrefs")
     ))
 (if (= #system 3)
     (
       (set #cmdsrc "aarch64/EdgeSnap")
-      (set #prefssrc "aarch64/EdgeSnapPrefs")
     ))
 (if (= #aros 1)
     (
+      (set #done-mid #done-mid-aros)
+      (set #done-tail-2 #done-tail-2-aros)
       (set #cmd-dest "SYS:WBStartup")
       (set #cmd-path "SYS:WBStartup/EdgeSnap")
       (set #wait-cmd "C:Wait 2")
@@ -293,19 +297,29 @@
 ; SYS:Prefs/ is where people look for it, so that is where it goes,
 ; icon included - a preferences program nobody can find is a text file
 ; with extra steps.
+;
+; Not on AROS: there the window is part of the commodity, which opens it
+; itself, as AROS's own commodities do. Up to 0.62 it was a program in
+; SYS:Prefs there too, and that old copy is removed.
 (if (exists "SYS:Prefs/EdgeSnap")
     (protect "SYS:Prefs/EdgeSnap" "+rwed"))
 (if (exists "SYS:Prefs/EdgeSnap.info")
     (protect "SYS:Prefs/EdgeSnap.info" "+rwed"))
 
-; On AROS the icon goes as a plain file: the Installer's (infos) copy
-; hands every icon to icon.library, and AROS's stops with an illegal
-; access on ours, classic or PNG alike, while Wanderer reads the same
-; PNG icons without complaint (AROS One, 2026-09-05). MorphOS's icon
-; is a PNG too, and goes the same way: a plain copy keeps it byte for
-; byte, where icon.library might write it back in a format of its own.
-; Only AmigaOS 4 still takes the (infos) road.
-(if (not (= #system 0))
+; Icons go as plain files wherever they are PNG. On AROS the Installer's
+; (infos) copy hands every icon to icon.library, and AROS's stops with an
+; illegal access on ours, classic or PNG alike, while Wanderer reads the
+; same PNG icons without complaint (AROS One, 2026-09-05). On MorphOS a
+; plain copy keeps the icon byte for byte, where icon.library might write
+; it back in a format of its own. Only AmigaOS 4 takes the (infos) road.
+(if (= #aros 1)
+    (
+      (if (exists "SYS:Prefs/EdgeSnap")
+          (delete "SYS:Prefs/EdgeSnap" (optional "force")))
+      (if (exists "SYS:Prefs/EdgeSnap.info")
+          (delete "SYS:Prefs/EdgeSnap.info" (optional "force")))
+    ))
+(if (= #system 1)
     (
       (copyfiles
         (prompt #prefs-prompt)
@@ -319,7 +333,8 @@
             (source (cat #prefssrc ".info"))
             (newname "EdgeSnap.info")
             (dest "SYS:Prefs")))
-    )
+    ))
+(if (= #system 0)
     (copyfiles
       (prompt #prefs-prompt)
       (help #prefs-help)
@@ -329,7 +344,8 @@
       (infos)
       (confirm)))
 
-(protect "SYS:Prefs/EdgeSnap" "+rwed")
+(if (= #aros 0)
+    (protect "SYS:Prefs/EdgeSnap" "+rwed"))
 ; The icon comes off the CD with the CD's own bits, and an icon that
 ; cannot be deleted stops the next installation dead.
 (if (exists "SYS:Prefs/EdgeSnap.info")

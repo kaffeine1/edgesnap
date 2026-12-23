@@ -5,22 +5,22 @@ There is nothing to install. EdgeSnap comes with AROS as one drawer,
 @{b}SYS:Extras/Utilities/Workbench/EdgeSnap@{ub}, and runs from there or
 from wherever you move the drawer:
 
-  @{b}EdgeSnap@{ub}          the commodity, with the whole engine built in
-  @{b}EdgeSnapPrefs@{ub}     the settings window
+  @{b}EdgeSnap@{ub}          the commodity, with its settings window
   @{b}Catalogs@{ub}          the translations: Italian, German, French, Spanish
 
-Keep them together: EdgeSnap opens the settings window and finds the
-translations beside itself. Nothing goes into LIBS:, LOCALE: or
-SYS:Prefs. The settings you save are in ENVARC:EdgeSnap.prefs.
+Keep them together: EdgeSnap finds the translations beside itself.
+Nothing goes into LIBS:, LOCALE: or SYS:Prefs. The settings you save are
+in ENVARC:EdgeSnap.prefs.
 
-Start EdgeSnap from its icon. To have it at every boot, add this line
-to @{b}S:User-Startup@{ub}:
+Start EdgeSnap from its icon. Start it again, or choose @{b}Show@{ub} in
+Exchange, to open the settings window. To have EdgeSnap at every boot,
+add this line to @{b}S:User-Startup@{ub}:
 
   Run >NIL: <NIL: SYS:Extras/Utilities/Workbench/EdgeSnap/EdgeSnap
 
 An EdgeSnap already in SYS:WBStartup, from the package on the home
 page, is a separate copy. Only one runs at a time: the one started
-first stays, the other is refused.
+first stays, and starting the other opens the first one's settings.
 
 To remove it, delete the drawer, ENVARC:EdgeSnap.prefs and the line in
 S:User-Startup if you added it.

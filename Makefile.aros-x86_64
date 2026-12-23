@@ -4,15 +4,15 @@
 # AROS x86_64 lane. Built ON the hosted bench against the TRUNK
 # toolchain (scripts/build-aros.sh does the round trip): an x86_64 AROS
 # binary cross-built on the Mac links and then dies before main, a
-# lesson from a sibling project. Three binaries:
+# lesson from a sibling project. Two binaries:
 #   edgesnap.library  the body and the portable core behind the AROS
 #                     library ABI, generated from library/aros/edgesnap.conf
 #                     by genmodule (GENMODULE points at the bench's tool)
 #   EdgeSnap          the commodity, with the engine linked in (STATIC=1,
 #                     the default): it needs no edgesnap.library. With
 #                     STATIC=0 it is a client of the library, as on the
-#                     other two systems
-#   EdgeSnapPrefs     the preferences window on Zune, from the MUI source
+#                     other two systems. Its preferences window, on Zune
+#                     from the MUI source, is part of it
 #
 # Own code is C89-style; no -std= forced, the SDK headers decide.
 # 64-bit: pointers never travel through ULONG (see ESTagData).
@@ -28,7 +28,7 @@ endif
 CFLAGS ?= -Wall -Wextra -O2
 CFLAGS += -mcmodel=large -fno-asynchronous-unwind-tables -fno-unwind-tables \
 	-fno-reorder-blocks-and-partition -D__AROS__ -DES_PREFS_IFF \
-	-DES_QUIT_BROKER -Icore -Iinclude -Ilibrary -Iprefs
+	-DES_QUIT_BROKER -DES_PREFS_BUILTIN -Icore -Iinclude -Ilibrary -Iprefs
 
 SDK_GCC_ROOT ?= $(AROS_TOOLCHAIN)/lib/gcc/x86_64-aros/10.5.0
 ifneq ($(AROS_SDK_ROOT),)
@@ -72,7 +72,9 @@ LIB_GEN := $(GEN)/edgesnap_start.c $(GEN)/edgesnap_end.c
 # STATIC=0 builds it as a client of the library, as on OS4 and MorphOS.
 STATIC ?= 1
 CX_SRC := commodity/edgesnap_cx.c core/config.c core/cxopt.c core/panels.c \
-	core/zones.c core/engine.c prefs/es_locale.c core/prefsiff.c
+	core/zones.c core/engine.c prefs/es_locale.c core/prefsiff.c \
+	prefs/morphos/edgesnap_prefs.c prefs/prefs_io.c prefs/offscreen_sys.c \
+	core/offscreen.c prefs/support.c
 ifeq ($(STATIC),1)
 CX_SRC += library/edgesnap_body.c core/registry.c core/gutter.c \
 	core/divtokens.c
@@ -82,19 +84,13 @@ else
 CX_FLAGS := -I"$(GEN)/include"
 CX_DEPS := $(GEN)/edgesnap_start.c
 endif
-PREFS_SRC := prefs/morphos/edgesnap_prefs.c prefs/prefs_io.c \
-	core/config.c core/engine.c core/zones.c core/panels.c \
-	prefs/offscreen_sys.c core/offscreen.c prefs/support.c prefs/es_locale.c \
-	core/prefsiff.c
-
 # A module links without the program startup and without a C runtime.
 MODULE_LDFLAGS ?= -nostartfiles -nostdlib -L"$(AROS_SDK_ROOT)/lib" -L"$(SDK_GCC_ROOT)"
 MODULE_LIBS ?= -Wl,--start-group -llibinit -lautoinit -lamiga -laros -lgcc -Wl,--end-group
 
 .PHONY: all clean
 
-all: $(OUT)/edgesnap.library $(OUT)/EdgeSnap $(OUT)/EdgeSnapPrefs $(OUT)/esnaptest \
-     $(OUT)/sidebyside
+all: $(OUT)/edgesnap.library $(OUT)/EdgeSnap $(OUT)/esnaptest $(OUT)/sidebyside
 
 define aros-abi
 	$(if $(AROS_ELF_ABIVERSION),printf '\$(AROS_ELF_ABIVERSION)' | dd of="$@" bs=1 seek=8 conv=notrunc 2>/dev/null)
@@ -131,7 +127,11 @@ $(OUT)/edgesnap.library: $(GEN)/edgesnap_start.c $(LIB_SRC)
 	$(call aros-abi)
 	@strings "$@" | grep -F '$$VER: ' | head -1
 
-$(OUT)/EdgeSnap: $(CX_SRC) $(CX_DEPS)
+# The preferences window is in the commodity too. The varargs
+# MUI_NewObject/MUI_MakeObject are not in muimaster.library itself on
+# AROS: they are link-time wrappers in libmui.a.
+$(OUT)/EdgeSnap: LDLIBS := -lmui $(LDLIBS)
+$(OUT)/EdgeSnap: $(CX_SRC) $(CX_DEPS) $(wildcard core/*.h prefs/*.h include/*.h)
 	$(call aros-link,$(CX_FLAGS),$(CX_SRC))
 
 # The worked example of a second client: the same calls a tiler or a
@@ -142,12 +142,6 @@ $(OUT)/esnaptest: tools/esnaptest.c $(GEN)/edgesnap_start.c
 # The worked example of the SDK, a small layout client.
 $(OUT)/sidebyside: examples/sidebyside.c $(GEN)/edgesnap_start.c
 	$(call aros-link,-I"$(GEN)/include",examples/sidebyside.c)
-
-# The varargs MUI_NewObject/MUI_MakeObject are not in muimaster.library
-# itself on AROS: they are link-time wrappers in libmui.a.
-$(OUT)/EdgeSnapPrefs: LDLIBS := -lmui $(LDLIBS)
-$(OUT)/EdgeSnapPrefs: $(PREFS_SRC) $(wildcard core/*.h prefs/*.h include/*.h)
-	$(call aros-link,,$(PREFS_SRC))
 
 clean:
 	rm -rf "$(OUT)"

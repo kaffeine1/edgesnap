@@ -17,35 +17,72 @@ static int es_cx_lower(int c)
     return (c >= 'A' && c <= 'Z') ? c - 'A' + 'a' : c;
 }
 
-int es_cx_priority_line(const char *line, int *pri)
+/* The value of a line whose key is want (lower case, no '_'), past the
+ * blanks before it; 0 when the key is another. */
+static const char *es_cx_value(const char *line, const char *want)
 {
-    static const char want[] = "cxpriority";
     const char *p;
-    int n = 0;
-    int neg = 0;
-    int digits = 0;
-    long v = 0;
 
-    if (line == 0 || pri == 0) {
-        return 0;
-    }
     for (p = line; *p != '\0' && *p != '='; p++) {
         int c = (unsigned char)*p;
 
         if (es_cx_blank(c) || c == '_' || c == '-') {
             continue;
         }
-        if (want[n] == '\0' || es_cx_lower(c) != want[n]) {
+        if (*want == '\0' || es_cx_lower(c) != *want) {
             return 0;
         }
-        n++;
+        want++;
     }
-    if (*p != '=' || want[n] != '\0') {
+    if (*p != '=' || *want != '\0') {
         return 0;
     }
     p++;
     while (es_cx_blank((unsigned char)*p)) {
         p++;
+    }
+    return p;
+}
+
+/* Is the rest of the line this word (lower case) and nothing else? */
+static int es_cx_word(const char *p, const char *word)
+{
+    while (*word != '\0' && es_cx_lower((unsigned char)*p) == *word) {
+        p++;
+        word++;
+    }
+    while (es_cx_blank((unsigned char)*p)) {
+        p++;
+    }
+    return *word == '\0' && *p == '\0';
+}
+
+int es_cx_popup_line(const char *line, int *popup)
+{
+    const char *p;
+
+    if (line == 0 || popup == 0 || (p = es_cx_value(line, "cxpopup")) == 0) {
+        return 0;
+    }
+    if (es_cx_word(p, "yes")) {
+        *popup = 1;
+    } else if (es_cx_word(p, "no")) {
+        *popup = 0;
+    } else {
+        return -1;
+    }
+    return 1;
+}
+
+int es_cx_priority_line(const char *line, int *pri)
+{
+    const char *p;
+    int neg = 0;
+    int digits = 0;
+    long v = 0;
+
+    if (line == 0 || pri == 0 || (p = es_cx_value(line, "cxpriority")) == 0) {
+        return 0;
     }
     if (*p == '+' || *p == '-') {
         neg = *p == '-';

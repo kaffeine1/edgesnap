@@ -62,6 +62,7 @@ What it puts where:
   @{b}ENVARC:EdgeSnap.prefs@{ub}   the settings, commented, changing nothing
   one line in @{b}S:User-Startup@{ub}   so it is simply there at every boot
   @{b}SYS:Prefs/EdgeSnap@{ub}      the settings window
+                          (AmigaOS 4 and MorphOS)
   @{b}LOCALE:Catalogs/@{ub}...      the translations
   the manual, where you say
 
@@ -251,7 +252,10 @@ The four quarter actions have no key until you give them one:
 @{b}HOTKEYBOTTOMLEFT@{ub} and @{b}HOTKEYBOTTOMRIGHT@{ub}.
 @{b}CX_POPKEY@{ub} (or @{b}POPKEY@{ub}) opens these preferences,
 as Exchange's @{b}Show@{ub} does; it has no key by default. Asking
-again brings the window already open to the front.
+again brings the window already open to the front. On AROS, Exchange's
+@{b}Hide@{ub} closes the window without saving, and
+@{b}CX_POPUP=yes@{ub}, in the icon's tooltypes or on the command line,
+opens it when EdgeSnap starts.
 
 @{b}CX_PRIORITY@{ub} is the commodity's priority, as for any other
 commodity: a whole number from -128 to 127, 0 when it is not set. The
@@ -266,20 +270,25 @@ in its output, so the rest of EdgeSnap still runs.
 
 On AROS, EdgeSnap can also come from the package manager (apkg in a
 Shell, PkgManager on Workbench). That installs nothing into the system:
-the commodity, the settings window and the translations stay together
-in one drawer, @{b}SYS:Packages/edgesnap@{ub}, and the drawer works
-wherever you move it. Start EdgeSnap from its icon there; to have it at every boot, add this line to
+the commodity and the translations stay together in one drawer,
+@{b}SYS:Packages/edgesnap@{ub}, and the drawer works wherever you move
+it. Start EdgeSnap from its icon there; to have it at every boot, add this line to
 @{b}S:User-Startup@{ub}:
 
   Run >NIL: SYS:Packages/edgesnap/EdgeSnap
 
 @{b}Changing the settings@{ub}
-Open @{b}SYS:Prefs/EdgeSnap@{ub}: the installer puts it there, with
-the rest of the system's preferences. Without it, as from the package
-manager, the settings window is @{b}EdgeSnapPrefs@{ub} beside the
-commodity, and Exchange's Show and the popkey open that one. Change what you like and press
-Save; EdgeSnap follows immediately, without being restarted. Use
-applies the change for this session only, Cancel changes nothing.
+On AmigaOS 4 and MorphOS, open @{b}SYS:Prefs/EdgeSnap@{ub}: the
+installer puts it there, with the rest of the system's preferences.
+
+On AROS the window is part of EdgeSnap itself, as with the system's own
+commodities: choose @{b}Show@{ub} in Exchange, or start EdgeSnap again
+from its icon while it runs. @{b}Hide@{ub} in the window's menu closes
+the window, @{b}Quit@{ub} there stops EdgeSnap.
+
+Change what you like and press Save; EdgeSnap follows immediately,
+without being restarted. Use applies the change for this session only,
+Cancel changes nothing.
 
 The window offers every setting listed under
 @{" Settings " link SETTINGS}, on the Snapping, Screen and Hotkeys
@@ -313,13 +322,15 @@ the edges.
   @{b}EdgeSnap QUIT@{ub}
       Stop the copy that is running, and start nothing. This is what
       the installer uses to replace a running EdgeSnap without a
-      reboot. Starting EdgeSnap a second time by accident is simply
-      refused; only QUIT stops it.
+      reboot. Starting EdgeSnap a second time never starts another
+      copy: on AmigaOS 4 and MorphOS it is refused, on AROS it opens
+      the settings window of the copy that runs. Only QUIT stops it.
 
   @{b}SYS:Prefs/EdgeSnap OFFSCREEN QUERY|ON|OFF@{ub}
       Ask or set whether windows can move off-screen, the system's
       own setting, without opening the window. QUERY returns 0 when
-      they can and 5 when they cannot.
+      they can and 5 when they cannot. On AROS the command is
+      @{b}EdgeSnap OFFSCREEN QUERY|ON|OFF@{ub}.
 
 Run from a Shell rather than with @{b}Run >NIL:@{ub} (on AROS
 @{b}Run >NIL: <NIL:@{ub}) and it prints what it decides, drag by drag,
