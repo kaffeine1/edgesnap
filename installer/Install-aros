@@ -28,7 +28,9 @@
 ; edgesnap.library that an older EdgeSnap put there is left alone, since
 ; another program may be using it. AROS One's
 ; InstallerLG and the Installer of the later AROS builds, 44.10 both, are
-; given Install.script.
+; given Install.script. Its output goes to NIL:, because AROS One's prints
+; the script's result when it is done, and that lone "1" opened IconX's
+; window over the desktop; what it has to say it says in its own window.
 ; On aarch64 this script always installs by itself (Michele, 2026-10-10):
 ; the Raspberry Pi images change Installer from one build to the next,
 ; and one way, the one tried on a Pi 400, is one way to test. On i386 too
@@ -67,14 +69,14 @@ If $esbuild EQ aros64
   If EXISTS SYS:Utilities/Installer
     Search >NIL: SYS:Utilities/Installer "Unimplemented command" QUIET
     If WARN
-      SYS:Utilities/Installer SCRIPT Install.script APPNAME EdgeSnap
+      SYS:Utilities/Installer >NIL: SCRIPT Install.script APPNAME EdgeSnap
       Skip restart
     EndIf
   EndIf
   If EXISTS C:Installer
     Search >NIL: C:Installer "Unimplemented command" QUIET
     If WARN
-      C:Installer SCRIPT Install.script APPNAME EdgeSnap
+      C:Installer >NIL: SCRIPT Install.script APPNAME EdgeSnap
       Skip restart
     EndIf
   EndIf
