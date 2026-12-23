@@ -73,7 +73,7 @@ LIB_GEN := $(GEN)/edgesnap_start.c $(GEN)/edgesnap_end.c
 STATIC ?= 1
 CX_SRC := commodity/edgesnap_cx.c core/config.c core/cxopt.c core/panels.c \
 	core/zones.c core/engine.c prefs/es_locale.c core/prefsiff.c \
-	prefs/morphos/edgesnap_prefs.c prefs/prefs_io.c prefs/offscreen_sys.c \
+	prefs/mui/edgesnap_prefs.c prefs/prefs_io.c prefs/offscreen_sys.c \
 	core/offscreen.c prefs/support.c
 ifeq ($(STATIC),1)
 CX_SRC += library/edgesnap_body.c core/registry.c core/gutter.c \

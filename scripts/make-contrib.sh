@@ -39,7 +39,8 @@ while [ -n "$todo" ]; do
     next=
     for f in $todo; do
         for h in $(sed -n 's/^ *# *include *"\([^"]*\)".*/\1/p' "$f"); do
-            case $h in interfaces/*) continue ;; esac
+            # es_logo.h is for the window as a program of its own, not here
+            case $h in interfaces/*|es_logo.h) continue ;; esac
             found=
             for d in "$(dirname "$f")" core include library prefs; do
                 [ -f "$d/$h" ] && { found=$d/$h; break; }
@@ -59,7 +60,7 @@ done
 # the repository's: the code under ES_NO_SUPPORT_LINKS here, their texts
 # below, and the guide's section with the page about installing.
 # unifdef says 1 when it changed the file.
-for f in prefs/support.c prefs/support.h prefs/morphos/edgesnap_prefs.c; do
+for f in prefs/support.c prefs/support.h prefs/mui/edgesnap_prefs.c; do
     unifdef -B -DES_NO_SUPPORT_LINKS "$f" > "$DEST/$f" && {
         echo "ERROR: $f has nothing under ES_NO_SUPPORT_LINKS" >&2; exit 1; }
     [ $? -eq 1 ] || { echo "ERROR: unifdef $f" >&2; exit 1; }

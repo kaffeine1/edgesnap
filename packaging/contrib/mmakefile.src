@@ -37,7 +37,7 @@ FILES := \
     core/zones \
     library/edgesnap_body \
     prefs/es_locale \
-    prefs/morphos/edgesnap_prefs \
+    prefs/mui/edgesnap_prefs \
     prefs/offscreen_sys \
     prefs/prefs_io \
     prefs/support

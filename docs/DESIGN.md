@@ -1341,7 +1341,7 @@ of this verification.
   On AROS the window has been part of the commodity since 0.63, asked for
   by an AROS developer when EdgeSnap was proposed for contrib: there
   Exchange's Show opens a commodity's own window.
-  `prefs/morphos/edgesnap_prefs.c` is linked in with `ES_PREFS_BUILTIN`,
+  `prefs/mui/edgesnap_prefs.c` is linked in with `ES_PREFS_BUILTIN`,
   behind the three calls of `prefs/prefs_window.h`. The window runs in a
   process of its own, not in the commodity's event loop. In the loop it
   worked until a gadget had the focus: pressing another window's title

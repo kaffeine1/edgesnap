@@ -40,7 +40,7 @@ OUT = os.path.join(ROOT, "build", "catalogs")
 VERSION_H = os.path.join(ROOT, "include", "edgesnap_version.h")
 SOURCES = [
     "prefs/os4/edgesnap_prefs.c",
-    "prefs/morphos/edgesnap_prefs.c",
+    "prefs/mui/edgesnap_prefs.c",
     "prefs/support.c",
     "prefs/offscreen_sys.c",
     "commodity/edgesnap_cx.c",

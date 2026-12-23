@@ -4,7 +4,7 @@
  *
  * prefs_window.h - the preferences window inside the commodity.
  *
- * With ES_PREFS_BUILTIN (AROS) prefs/morphos/edgesnap_prefs.c is not a
+ * With ES_PREFS_BUILTIN (AROS) prefs/mui/edgesnap_prefs.c is not a
  * program but a part of EdgeSnap: Exchange's Show, the popkey, ARexx's
  * PREFS and a second start open the window, Exchange's Hide closes it.
  *
