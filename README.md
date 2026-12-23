@@ -95,13 +95,15 @@ explains the rest.
 
 ## Status
 
-**0.61 (2026-12-17)** is the current release for AROS, **0.6
-(2026-12-13)** for AmigaOS 4 and MorphOS, both with `edgesnap.library`
-2.28. 0.61 adds two AROS archives, for x86_64 with ABIv1 (the current
-nightlies, AROS.games) and for the Raspberry Pi's AROS built on
-2026-11-24 or later, and packages for AROS's package manager (apkg,
-PkgManager), which installs EdgeSnap in one drawer: when there is no
-`SYS:Prefs/EdgeSnap`, the commodity opens the `EdgeSnapPrefs` beside it.
+**0.62 (2026-12-23)** is the current release for AROS, **0.6
+(2026-12-13)** for AmigaOS 4 and MorphOS; `edgesnap.library` is 2.28.
+0.62 stops a freeze on some recent builds of the Raspberry Pi's AROS when
+a window was dragged to the left edge, builds the engine into the AROS
+commodity, so that nothing goes into `LIBS:` there, and saves the AROS
+settings as an IFF preferences file. 0.61 added two AROS archives, for
+x86_64 with ABIv1 (the current nightlies, AROS.games) and for the
+Raspberry Pi's AROS built on 2026-11-24 or later, and packages for
+AROS's package manager (apkg, PkgManager).
 It is a beta, complete in what it does. Since 0.6 the preferences window
 and the commodity speak Italian, German, French and Spanish when the
 system does, and English otherwise; the installer puts the catalogs

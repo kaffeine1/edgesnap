@@ -133,7 +133,7 @@ Short:        Tile windows by dragging them to an edge
 Author:       michele.dipace@kaffeine.net (Michele Dipace)
 Uploader:     michele.dipace@kaffeine.net (Michele Dipace)
 Type:         util/cdity
-Version:      0.61 (beta)
+Version:      0.62 (beta)
 Architecture: ppc-amigaos >= 4.0.0; ppc-morphos; x86_64-aros; aarch64-aros; i386-aros
 License:      MIT
 
@@ -189,13 +189,26 @@ On the Raspberry Pi and on 32-bit AROS, and on any AROS whose own
 Installer cannot copy files, Install does the work itself after one
 question. Updating is installing again: no reboot needed.
 
-0.61 is a release for AROS only. It adds the two archives for the
-AROS of the current sources, AROS64-v1 and AROS-aarch64-new, and
-EdgeSnap can now live in a drawer of its own, as AROS's package
-manager (apkg, PkgManager) installs it: when there is no
-SYS:Prefs/EdgeSnap, Exchange's Show and the popkey open the
-EdgeSnapPrefs beside the commodity. On AmigaOS 4 and MorphOS 0.6 is
-still the current version.
+0.62 is a release for AROS only; on AmigaOS 4 and MorphOS 0.6 is still
+the current version. On some recent builds of the Raspberry Pi's AROS
+(I saw it on one of 13 December 2026, and not on piAROS 0.6), dragging a
+window to the left edge could freeze the whole system: an error in AROS
+strikes when a window that sticks out of the screen is redrawn, and the
+glide into place redrew it many times. On AROS, EdgeSnap now puts a
+window that sticks out into place in one step; a window that is wholly
+on the screen still glides. If you have AROS-aarch64-new 0.61, please
+update.
+Also on AROS, the commodity has its engine built in and nothing goes
+into LIBS: any more; the settings are saved as an IFF preferences file,
+as AROS keeps its own, and a plain text file is read as before (an
+older EdgeSnap is not made for the new file); and CX_PRIORITY, in the
+icon's tooltypes or on the command line, sets the commodity's priority.
+
+Since 0.61 there are two more archives, for the AROS of the current
+sources, AROS64-v1 and AROS-aarch64-new, and EdgeSnap can live in a
+drawer of its own, as AROS's package manager (apkg, PkgManager)
+installs it: when there is no SYS:Prefs/EdgeSnap, Exchange's Show and
+the popkey open the EdgeSnapPrefs beside the commodity.
 
 Since 0.6, the preferences window and the commodity speak Italian, German,
 French and Spanish when the system does, as set in the Locale

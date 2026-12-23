@@ -51,7 +51,8 @@
 # edgesnap.x86_64-aros.lha (plain x86_64-aros is ABIv1 there, the older
 # one carries -v11) and edgesnap-new.aarch64-aros.lha. Aminet's 30
 # characters for the readme's name make them edgesnap.x86_64-aros-v1
-# and edgesnap.aarch64-new there.
+# and edgesnap.aarch64-new there. From 0.62 on, the AROS Archives have
+# them under the AROS snapshot they are for (AROS_SNAPSHOT below).
 #
 # Each channel gets its OWN directory on purpose. The archives are named
 # the same for all three, and on macOS's case-insensitive filesystem two
@@ -94,32 +95,40 @@ AROS_REPLACES_ARCHIVES = "utility/workbench/edgesnap.x86_64-aros-v11.lha"
 # replaced 3610 and became 3628, the 0.55 one replaced 3628 and became
 # 3653. Before each release, read them off
 # the entries' pages (the fileid= in their links) and set them here.
-AROS_ARCHIVES_FILEID = 3666  # x86_64, 0.56, checked 2026-12-09
+AROS_ARCHIVES_FILEID = 3687  # x86_64, 0.6, checked 2026-12-23
 # The aarch64 entry, new in 0.42, replaced from 0.43 on.
-AROS_ARCHIVES_FILEID_ARM = 3667  # aarch64, 0.56, checked 2026-12-09
+AROS_ARCHIVES_FILEID_ARM = 3688  # aarch64, 0.6, checked 2026-12-23
 AROS_REPLACES_ARCHIVES_ARM = "utility/workbench/edgesnap.aarch64-aros.lha"
 # The i386 entry, added to 0.42 on 2026-10-15, replaced from 0.43 on.
-AROS_ARCHIVES_FILEID_I386 = 3668  # i386, 0.56, checked 2026-12-09
+AROS_ARCHIVES_FILEID_I386 = 3689  # i386, 0.6, checked 2026-12-23
 AROS_REPLACES_ARCHIVES_I386 = "utility/workbench/edgesnap.i386-aros.lha"
-# The two entries new in 0.61: no replace on their first upload, then
-# their own path and FileID like the others.
-AROS_REPLACES_ARCHIVES_X64V1 = None
-AROS_REPLACES_ARCHIVES_ARMNEW = None
-# Their entries as published on 2026-12-17; from the next release on,
-# replace them like the others (the paths above become
-# "utility/workbench/edgesnap.x86_64-aros.lha" and
-# "utility/workbench/edgesnap-new.aarch64-aros.lha").
-AROS_ARCHIVES_FILEID_X64V1 = 3698  # x86_64 ABIv1, 0.61, checked 2026-12-18
-AROS_ARCHIVES_FILEID_ARMNEW = 3699  # aarch64 from 2026-11-24, 0.61, checked 2026-12-18
+# The two ABIv1 entries, new in 0.61. Since 2026-12-20 the AROS Archives
+# want the named AROS snapshot in the suffix of ABIv1 software
+# (x86_64-aros-202612) and the snapshots it runs on under Requirements,
+# so from 0.62 on they have new names and replace the old ones. Set the
+# snapshot here when the builds are tried on a newer one; the paths
+# below are always those of the entries now on the site.
+AROS_SNAPSHOT = "202612"  # 2026.12: AROS.games 2.0 BETA, piAROS 0.6
+AROS_ARCHIVES_X64V1 = "edgesnap.x86_64-aros-%s" % AROS_SNAPSHOT
+AROS_ARCHIVES_ARMNEW = "edgesnap.aarch64-aros-%s" % AROS_SNAPSHOT
+AROS_REPLACES_ARCHIVES_X64V1 = "utility/workbench/edgesnap.x86_64-aros.lha"
+AROS_REPLACES_ARCHIVES_ARMNEW = "utility/workbench/edgesnap-new.aarch64-aros.lha"
+AROS_ARCHIVES_FILEID_X64V1 = 3698  # x86_64 ABIv1, 0.61, checked 2026-12-23
+AROS_ARCHIVES_FILEID_ARMNEW = 3699  # aarch64 from 2026-11-24, 0.61, checked 2026-12-23
 # What the AROS Archives script sends for THIS release, archive and the
 # tail of the submit URL ("&replace=<FileID>&mode=go" replaces an entry,
-# "&mode=go" alone makes a new one). 0.61 is for AROS only and adds the
-# two new entries; the other three stay at 0.6, which they already have.
-# With the next release for every system, all five again, the three
-# older ones replacing AROS_ARCHIVES_FILEID(_ARM, _I386).
+# "&mode=go" alone makes a new one). 0.62 sends all five.
 AROS_ARCHIVES_SEND = [
-    ("edgesnap.x86_64-aros.lha", "&mode=go"),
-    ("edgesnap-new.aarch64-aros.lha", "&mode=go"),
+    ("edgesnap.x86_64-aros-v11.lha",
+     "&replace=%d&mode=go" % AROS_ARCHIVES_FILEID),
+    ("edgesnap.aarch64-aros.lha",
+     "&replace=%d&mode=go" % AROS_ARCHIVES_FILEID_ARM),
+    ("edgesnap.i386-aros.lha",
+     "&replace=%d&mode=go" % AROS_ARCHIVES_FILEID_I386),
+    (AROS_ARCHIVES_X64V1 + ".lha",
+     "&replace=%d&mode=go" % AROS_ARCHIVES_FILEID_X64V1),
+    (AROS_ARCHIVES_ARMNEW + ".lha",
+     "&replace=%d&mode=go" % AROS_ARCHIVES_FILEID_ARMNEW),
 ]
 OUT = os.path.join(ROOT, "build", "channels")
 
@@ -153,13 +162,30 @@ SHORT = "Tile windows by dragging them to an edge"
 
 BODY = [
     ("WHAT IS NEW IN %s" % VERSION, """
-0.61 is a release for AROS only. It adds two archives for the AROS of
-the current sources: x86_64 with ABIv1 (nightly builds, AROS.games) and
-the Raspberry Pi's AROS built on 24 November 2026 or later. EdgeSnap can
-also live in a drawer of its own now, as AROS's package manager (apkg,
-PkgManager) installs it: when there is no SYS:Prefs/EdgeSnap, Exchange's
-Show and the popkey open the EdgeSnapPrefs beside the commodity. On
-AmigaOS 4 and MorphOS 0.6 is still the current version.
+0.62 is a release for AROS only; on AmigaOS 4 and MorphOS 0.6 is still
+the current version.
+
+On some recent builds of the Raspberry Pi's AROS (I saw it on one of 13
+December 2026, and not on piAROS 0.6), dragging a window to the left edge
+could freeze the whole system: an error in AROS strikes when a window
+that sticks out of the screen is redrawn, and EdgeSnap's glide into place
+redrew it many times. On AROS, EdgeSnap now puts a window that sticks out
+into place in one step; a window that is wholly on the screen still
+glides. If you have 0.61 on a Raspberry Pi, please update.
+
+Also on AROS: the commodity has its engine built in, and nothing goes
+into LIBS: any more (a library an older version put there is left
+alone). The settings are saved as an IFF preferences file, as AROS keeps
+its own; a plain text file is read as before, but an older EdgeSnap is
+not made for the new file. CX_PRIORITY, in the icon's tooltypes or on
+the command line, sets the commodity's priority.
+
+Since 0.61 there are two more archives, for the AROS of the current
+sources: x86_64 with ABIv1 (nightly builds, AROS.games) and the Raspberry
+Pi's AROS built on 24 November 2026 or later. EdgeSnap can also live in a
+drawer of its own, as AROS's package manager (apkg, PkgManager) installs
+it: when there is no SYS:Prefs/EdgeSnap, Exchange's Show and the popkey
+open the EdgeSnapPrefs beside the commodity.
 
 Since 0.6, the preferences window and the commodity speak Italian, German,
 French and Spanish when the system does, as set in the Locale
@@ -241,13 +267,12 @@ It installs as a commodity that starts with the system, so the behaviour
 is simply there. Nobody has to launch anything.
 """),
     ("THIS IS A BETA", """
-Version %s is still a beta. I tried its changes under emulation on the
-current AROS for the Raspberry Pi and for x86_64 (ABIv1), with EdgeSnap
-in a drawer of its own as the package manager installs it. 0.6 was
-tried on a PowerMac G5 with MorphOS 3.21, and under emulation on
-AmigaOS 4.1 Final Edition Update 3 and AROS One 1.3.
-The snapping itself is the 0.53 code, tested
-then on a Sam460ex, a PowerMac G5 with MorphOS 3.20 and AROS One 1.3.
+Version %s is still a beta. I tried it under emulation: these archives on
+piAROS 0.6, updating the EdgeSnap 0.61 that comes with it, on AROS.games
+2.0 BETA and on AROS One x86; the same code on AROS One x64 1.3 and on
+the Raspberry Pi's AROS of August and December 2026. 0.6 was tried on a
+PowerMac G5 with MorphOS 3.21, and under emulation on AmigaOS 4.1 Final
+Edition Update 3 and AROS One 1.3.
 
 The interface below 1.0 is not frozen. If EdgeSnap covers your dock,
 misses your seam or draws something odd, please include the system,
@@ -434,47 +459,64 @@ def morphos_readme():
     return aminet_readme()
 
 
+def which_arm(new):
+    return [
+        "WHICH ARM PACKAGE? In a Shell, type: Version exec.library FULL",
+        "The date in brackets is the day the system was built, for example",
+        "(12/13/26) for 13 December 2026. Built before 24 November 2026: take",
+        "edgesnap.aarch64-aros.lha. On that day or later:",
+        "%s. AROS changed a system structure" % new,
+        "on that day, and a program built for one side crashes on the other.",
+        "",
+    ]
+
+
 AROS_NOTE = [
     "This is the AROS x86_64 build (ABIv11, as on AROS One x64). Aminet",
     "has no token for it, so it is filed under i386-aros: it does not run",
-    "on i386 AROS. AmigaOS 4 and MorphOS have their own archive,",
-    "edgesnap.lha, AROS on the Raspberry Pi has edgesnap.aarch64-aros.lha",
-    "and the 32-bit AROS edgesnap.i386-aros.lha.",
+    "on i386 AROS. AROS x86_64 with ABIv1 (nightly builds, AROS.games) has",
+    "edgesnap.x86_64-aros-v1.lha, AROS on the Raspberry Pi",
+    "edgesnap.aarch64-aros.lha or edgesnap.aarch64-new.lha, the 32-bit",
+    "AROS edgesnap.i386-aros.lha; AmigaOS 4 and MorphOS edgesnap.lha.",
     "",
 ]
 
 AROS_ARCHIVES_NOTE = [
     "This is the AROS x86_64 build (ABIv11, as on AROS One x64); it does",
-    "not run on i386 AROS. AmigaOS 4 and MorphOS have their own archive,",
-    "on Aminet, OS4Depot and MorphOS-Storage, AROS on the Raspberry Pi",
-    "has edgesnap.aarch64-aros.lha and the 32-bit AROS",
-    "edgesnap.i386-aros.lha.",
+    "not run on i386 AROS. AROS x86_64 with ABIv1 has",
+    "%s.lha, AROS on the Raspberry Pi" % AROS_ARCHIVES_X64V1,
+    "edgesnap.aarch64-aros.lha or %s.lha," % AROS_ARCHIVES_ARMNEW,
+    "and the 32-bit AROS edgesnap.i386-aros.lha. AmigaOS 4 and MorphOS",
+    "have their own archive, on Aminet, OS4Depot and MorphOS-Storage.",
     "",
 ]
 
 ARM_NOTE = [
-    "This is the AROS aarch64 build, for the native AROS on the Raspberry",
-    "Pi; I tried it on a Raspberry Pi 400. Aminet has no token for it, so",
-    "it is filed under i386-aros, where it does not run. AROS x86_64 has",
-    "edgesnap.x86_64-aros.lha, AROS i386 edgesnap.i386-aros.lha, AmigaOS 4",
-    "and MorphOS edgesnap.lha.",
+    "This is the AROS aarch64 build for the native AROS on the Raspberry",
+    "Pi built before 24 November 2026; for a newer one, take",
+    "edgesnap.aarch64-new.lha. Aminet has no token for it, so it is filed",
+    "under i386-aros, where it does not run. AROS x86_64 has",
+    "edgesnap.x86_64-aros.lha (ABIv11) and edgesnap.x86_64-aros-v1.lha,",
+    "AROS i386 edgesnap.i386-aros.lha, AmigaOS 4 and MorphOS edgesnap.lha.",
     "The AROS images for the Raspberry Pi I tried have no LhA command: if",
     "yours has none, unpack the archive on another computer and copy the",
     "EdgeSnap drawer to the card.",
     "",
-]
+] + which_arm("edgesnap.aarch64-new.lha")
 
 ARM_ARCHIVES_NOTE = [
-    "This is the AROS aarch64 build, for the native AROS on the Raspberry",
-    "Pi; I tried it on a Raspberry Pi 400. AROS x86_64 has",
-    "edgesnap.x86_64-aros-v11.lha here and AROS i386 edgesnap.i386-aros.lha;",
-    "AmigaOS 4 and MorphOS have their own archive, on Aminet, OS4Depot and",
-    "MorphOS-Storage.",
+    "This is the AROS aarch64 build for the native AROS on the Raspberry",
+    "Pi built before 24 November 2026; for a newer one, take",
+    "%s.lha. AROS x86_64 has" % AROS_ARCHIVES_ARMNEW,
+    "edgesnap.x86_64-aros-v11.lha (ABIv11) and",
+    "%s.lha (ABIv1), AROS i386" % AROS_ARCHIVES_X64V1,
+    "edgesnap.i386-aros.lha; AmigaOS 4 and MorphOS have their own archive,",
+    "on Aminet, OS4Depot and MorphOS-Storage.",
     "The AROS images for the Raspberry Pi I tried have no LhA command: if",
     "yours has none, unpack the archive on another computer and copy the",
     "EdgeSnap drawer to the card.",
     "",
-]
+] + which_arm(AROS_ARCHIVES_ARMNEW + ".lha")
 
 I386_NOTE = [
     "This is the AROS i386 build, for the 32-bit AROS with ABI v0, as on",
@@ -487,22 +529,14 @@ I386_NOTE = [
 I386_ARCHIVES_NOTE = [
     "This is the AROS i386 build, for the 32-bit AROS with ABI v0, as on",
     "AROS One x86; I tried it there. AROS x86_64 has",
-    "edgesnap.x86_64-aros-v11.lha here and the Raspberry Pi",
-    "edgesnap.aarch64-aros.lha; AmigaOS 4 and MorphOS have their own",
-    "archive, on Aminet, OS4Depot and MorphOS-Storage.",
+    "edgesnap.x86_64-aros-v11.lha (ABIv11) and",
+    "%s.lha (ABIv1), the Raspberry Pi" % AROS_ARCHIVES_X64V1,
+    "edgesnap.aarch64-aros.lha and %s.lha;" % AROS_ARCHIVES_ARMNEW,
+    "AmigaOS 4 and MorphOS have their own archive, on Aminet, OS4Depot and",
+    "MorphOS-Storage.",
     "",
 ]
 
-
-WHICH_ARM = [
-    "WHICH ARM PACKAGE? In a Shell, type: Version exec.library FULL",
-    "The date in brackets is the day the system was built, for example",
-    "(12/13/26) for 13 December 2026. Built before 24 November 2026: take",
-    "edgesnap.aarch64-aros.lha. On that day or later: the -new one. AROS",
-    "changed a system structure on that day, and a program built for one",
-    "side crashes on the other.",
-    "",
-]
 
 X64V1_NOTE = [
     "This is the AROS x86_64 build for ABIv1, the AROS of the current",
@@ -518,9 +552,10 @@ X64V1_ARCHIVES_NOTE = [
     "This is the AROS x86_64 build for ABIv1, the AROS of the current",
     "sources (nightly builds, AROS.games). AROS One x64 (ABIv11) has",
     "edgesnap.x86_64-aros-v11.lha here, the Raspberry Pi",
-    "edgesnap.aarch64-aros.lha or edgesnap-new.aarch64-aros.lha, the",
-    "32-bit AROS edgesnap.i386-aros.lha; AmigaOS 4 and MorphOS have their",
-    "own archive, on Aminet, OS4Depot and MorphOS-Storage.",
+    "%s.lha, or edgesnap.aarch64-aros.lha if" % AROS_ARCHIVES_ARMNEW,
+    "its AROS was built before 24 November 2026, the 32-bit AROS",
+    "edgesnap.i386-aros.lha; AmigaOS 4 and MorphOS have their own archive,",
+    "on Aminet, OS4Depot and MorphOS-Storage.",
     "",
 ]
 
@@ -530,14 +565,14 @@ ARMNEW_NOTE = [
     "edgesnap.aarch64-aros.lha. Aminet has no token for it, so it is",
     "filed under i386-aros, where it does not run.",
     "",
-] + WHICH_ARM
+] + which_arm("edgesnap.aarch64-new.lha")
 
 ARMNEW_ARCHIVES_NOTE = [
     "This is the AROS aarch64 build for the native AROS on the Raspberry",
     "Pi built on 24 November 2026 or later; for an older one, take",
     "edgesnap.aarch64-aros.lha.",
     "",
-] + WHICH_ARM
+] + which_arm(AROS_ARCHIVES_ARMNEW + ".lha")
 
 
 def aminet_x64v1_readme():
@@ -548,6 +583,7 @@ def aminet_x64v1_readme():
         "Type:         util/cdity",
         "Version:      %s" % VERSION,
         "Architecture: i386-aros",
+        "Replaces:     util/cdity/edgesnap.x86_64-aros-v1.lha",
         "",
     ]
     return head + X64V1_NOTE + body_lines()
@@ -564,7 +600,7 @@ def arosarchives_x64v1_readme():
         "url:%s" % URL,
         "donateurl:%s" % KOFI_URL,
         "category:utility/workbench",
-        "requirements:AROS x86_64 ABIv1 (nightly builds, AROS.games)",
+        "requirements:AROS x86_64 ABIv1 2026.12 snapshot",
         "license:Other",
     ]
     if AROS_REPLACES_ARCHIVES_X64V1:
@@ -581,6 +617,7 @@ def aminet_armnew_readme():
         "Type:         util/cdity",
         "Version:      %s" % VERSION,
         "Architecture: i386-aros",
+        "Replaces:     util/cdity/edgesnap.aarch64-new.lha",
         "",
     ]
     return head + ARMNEW_NOTE + body_lines()
@@ -597,7 +634,7 @@ def arosarchives_armnew_readme():
         "url:%s" % URL,
         "donateurl:%s" % KOFI_URL,
         "category:utility/workbench",
-        "requirements:AROS aarch64 (Raspberry Pi), built 2026-11-24 or later",
+        "requirements:AROS aarch64 ABIv1 2026.12 snapshot, not older ones",
         "license:Other",
     ]
     if AROS_REPLACES_ARCHIVES_ARMNEW:
@@ -673,7 +710,7 @@ def arosarchives_arm_readme():
         "url:%s" % URL,
         "donateurl:%s" % KOFI_URL,
         "category:utility/workbench",
-        "requirements:AROS aarch64 (Raspberry Pi)",
+        "requirements:AROS aarch64 before 2026-11-24, not the 2026.12 snapshot",
         "license:Other",
     ]
     if AROS_REPLACES_ARCHIVES_ARM:
@@ -909,12 +946,12 @@ def main():
          "edgesnap.i386-aros_lha.readme", arosarchives_i386_readme()),
         ("aminet-x64v1", ARCHIVE_X64V1, "edgesnap.x86_64-aros-v1.lha",
          "edgesnap.x86_64-aros-v1.readme", aminet_x64v1_readme()),
-        ("arosarchives", ARCHIVE_X64V1, "edgesnap.x86_64-aros.lha",
-         "edgesnap.x86_64-aros_lha.readme", arosarchives_x64v1_readme()),
+        ("arosarchives", ARCHIVE_X64V1, AROS_ARCHIVES_X64V1 + ".lha",
+         AROS_ARCHIVES_X64V1 + "_lha.readme", arosarchives_x64v1_readme()),
         ("aminet-armnew", ARCHIVE_ARMNEW, "edgesnap.aarch64-new.lha",
          "edgesnap.aarch64-new.readme", aminet_armnew_readme()),
-        ("arosarchives", ARCHIVE_ARMNEW, "edgesnap-new.aarch64-aros.lha",
-         "edgesnap-new.aarch64-aros_lha.readme", arosarchives_armnew_readme()),
+        ("arosarchives", ARCHIVE_ARMNEW, AROS_ARCHIVES_ARMNEW + ".lha",
+         AROS_ARCHIVES_ARMNEW + "_lha.readme", arosarchives_armnew_readme()),
     ]
     problems = []
 
