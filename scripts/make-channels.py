@@ -268,9 +268,9 @@ is simply there. Nobody has to launch anything.
 """),
     ("THIS IS A BETA", """
 Version %s is still a beta. I tried it under emulation: these archives on
-piAROS 0.6, updating the EdgeSnap 0.61 that comes with it, on AROS.games
-2.0 BETA and on AROS One x86; the same code on AROS One x64 1.3 and on
-the Raspberry Pi's AROS of August and December 2026. 0.6 was tried on a
+AROS One x64 1.3 and AROS One x86, on piAROS 0.6, updating the EdgeSnap
+0.61 that comes with it, and on AROS.games 2.0 BETA from the live CD; the
+same code on the Raspberry Pi's AROS of August and December 2026. 0.6 was tried on a
 PowerMac G5 with MorphOS 3.21, and under emulation on AmigaOS 4.1 Final
 Edition Update 3 and AROS One 1.3.
 
