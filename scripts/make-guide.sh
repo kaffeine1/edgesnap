@@ -30,9 +30,9 @@ if [ -z "$VERSION" ] || [ -z "$DATE" ] || [ -z "$LIBVER" ]; then
     exit 1
 fi
 
-awk -v gen="$GEN" -v ver="$VERSION ($DATE)" -v libver="$LIBVER" '
+awk -v gen="$GEN" -v ver="$VERSION ($DATE)" -v tag="$VERSION" -v libver="$LIBVER" '
     /^%%SETTINGS%%$/ { while ((gen | getline line) > 0) print line; next }
-    { gsub(/%%VER%%/, ver); gsub(/%%LIBVER%%/, libver); print }
+    { gsub(/%%VER%%/, ver); gsub(/%%TAG%%/, tag); gsub(/%%LIBVER%%/, libver); print }
 ' "$ROOT/packaging/EdgeSnap.guide.in" > "$OUT"
 
 echo "$OUT"

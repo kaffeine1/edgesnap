@@ -96,8 +96,14 @@ explains the rest.
 
 ## Status
 
-**0.62 (2026-12-23)** is the current release for AROS, **0.6
+**0.63 (2026-12-30)** is the current release for AROS, **0.6
 (2026-12-13)** for AmigaOS 4 and MorphOS; `edgesnap.library` is 2.28.
+0.63 makes the preferences window part of the commodity on AROS:
+Exchange's Show, the popkey or starting EdgeSnap again open it. Up to
+0.62 it was a program of its own in `SYS:Prefs`, as it still is on
+AmigaOS 4 and MorphOS. The logo is in its About window there, not beside
+the buttons. The same version is in AROS's
+[contrib](https://github.com/aros-development-team/contrib/tree/master/workbench/commodities/EdgeSnap).
 0.62 stops a freeze on some recent builds of the Raspberry Pi's AROS when
 a window was dragged to the left edge, builds the engine into the AROS
 commodity, so that nothing goes into `LIBS:` there, and saves the AROS
@@ -105,17 +111,11 @@ settings as an IFF preferences file. 0.61 added two AROS archives, for
 x86_64 with ABIv1 (the current nightlies, AROS.games) and for the
 Raspberry Pi's AROS built on 2026-11-24 or later, and packages for
 AROS's package manager (apkg, PkgManager).
-The sources here are at 0.63, for AROS only and not released yet: there
-the preferences window is part of the commodity, and Exchange's Show, the
-popkey or starting EdgeSnap again open it. Up to 0.62 it was a program of
-its own in `SYS:Prefs`, as it still is on AmigaOS 4 and MorphOS. The logo
-is in its About window there, not beside the buttons.
 It is a beta, complete in what it does. Since 0.6 the preferences window
 and the commodity speak Italian, German, French and Spanish when the
 system does, and English otherwise; the installer puts the catalogs
-into `LOCALE:Catalogs`, on MorphOS into `MOSSYS:Locale/Catalogs`. The
-preferences window shows the EdgeSnap logo beside its buttons. Snapping
-works as in 0.56.
+into `LOCALE:Catalogs`, on MorphOS into `MOSSYS:Locale/Catalogs`.
+Snapping works as in 0.56.
 What each release changed is on the
 [Releases](https://github.com/kaffeine1/edgesnap/releases) page.
 

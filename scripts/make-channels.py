@@ -95,30 +95,29 @@ AROS_REPLACES_ARCHIVES = "utility/workbench/edgesnap.x86_64-aros-v11.lha"
 # replaced 3610 and became 3628, the 0.55 one replaced 3628 and became
 # 3653. Before each release, read them off
 # the entries' pages (the fileid= in their links) and set them here.
-AROS_ARCHIVES_FILEID = 3687  # x86_64, 0.6, checked 2026-12-23
+AROS_ARCHIVES_FILEID = 3727  # x86_64, 0.62, checked 2026-12-30
 # The aarch64 entry, new in 0.42, replaced from 0.43 on.
-AROS_ARCHIVES_FILEID_ARM = 3688  # aarch64, 0.6, checked 2026-12-23
+AROS_ARCHIVES_FILEID_ARM = 3728  # aarch64, 0.62, checked 2026-12-30
 AROS_REPLACES_ARCHIVES_ARM = "utility/workbench/edgesnap.aarch64-aros.lha"
 # The i386 entry, added to 0.42 on 2026-10-15, replaced from 0.43 on.
-AROS_ARCHIVES_FILEID_I386 = 3689  # i386, 0.6, checked 2026-12-23
+AROS_ARCHIVES_FILEID_I386 = 3729  # i386, 0.62, checked 2026-12-30
 AROS_REPLACES_ARCHIVES_I386 = "utility/workbench/edgesnap.i386-aros.lha"
 # The two ABIv1 entries, new in 0.61. Since 2026-12-20 the AROS Archives
 # want the named AROS snapshot in the suffix of ABIv1 software
 # (x86_64-aros-202612) and the snapshots it runs on under Requirements,
-# so from 0.62 on they have new names and replace the old ones. Set the
+# so since 0.62 they carry it in their names. Set the
 # snapshot here when the builds are tried on a newer one; the paths
 # below are always those of the entries now on the site.
 AROS_SNAPSHOT = "202612"  # 2026.12: AROS.games 2.0 BETA, piAROS 0.6
 AROS_ARCHIVES_X64V1 = "edgesnap.x86_64-aros-%s" % AROS_SNAPSHOT
 AROS_ARCHIVES_ARMNEW = "edgesnap.aarch64-aros-%s" % AROS_SNAPSHOT
-AROS_REPLACES_ARCHIVES_X64V1 = "utility/workbench/edgesnap.x86_64-aros.lha"
-AROS_REPLACES_ARCHIVES_ARMNEW = "utility/workbench/edgesnap-new.aarch64-aros.lha"
-AROS_ARCHIVES_FILEID_X64V1 = 3698  # x86_64 ABIv1, 0.61, checked 2026-12-23
-AROS_ARCHIVES_FILEID_ARMNEW = 3699  # aarch64 from 2026-11-24, 0.61, checked 2026-12-23
+AROS_REPLACES_ARCHIVES_X64V1 = "utility/workbench/edgesnap.x86_64-aros-202612.lha"
+AROS_REPLACES_ARCHIVES_ARMNEW = "utility/workbench/edgesnap.aarch64-aros-202612.lha"
+AROS_ARCHIVES_FILEID_X64V1 = 3730  # x86_64 ABIv1, 0.62, checked 2026-12-30
+AROS_ARCHIVES_FILEID_ARMNEW = 3731  # aarch64 from 2026-11-24, 0.62, checked 2026-12-30
 # What the AROS Archives script sends for THIS release, archive and the
 # tail of the submit URL ("&replace=<FileID>&mode=go" replaces an entry,
-# "&mode=go" alone makes a new one). 0.63 sends all five; read the
-# FileIDs above again first, 0.62 has changed them.
+# "&mode=go" alone makes a new one). 0.63 sends all five.
 AROS_ARCHIVES_SEND = [
     ("edgesnap.x86_64-aros-v11.lha",
      "&replace=%d&mode=go" % AROS_ARCHIVES_FILEID),
@@ -171,6 +170,9 @@ Exchange, the popkey, or starting EdgeSnap again open it, and Hide or its
 close gadget close it. SYS:Prefs/EdgeSnap is no longer needed, and the
 installer removes the copy an older version put there. Your settings are
 kept. The logo is now in the About window, not beside the buttons.
+EdgeSnapPrefs OFFSCREEN in a script becomes EdgeSnap OFFSCREEN.
+
+EdgeSnap 0.63 is also in contrib, the programs built along with AROS.
 
 Since 0.62, also for AROS only: on some recent builds of the Raspberry
 Pi's AROS (I saw it on one of 13 December 2026, and not on piAROS 0.6),
@@ -199,8 +201,7 @@ French and Spanish when the system does, as set in the Locale
 preferences, and English otherwise. The installer puts one catalog per
 language into LOCALE:Catalogs, on MorphOS into MOSSYS:Locale/Catalogs.
 Corrections from people who speak these languages are welcome. The
-preferences window also shows the EdgeSnap logo beside its buttons, and
-the commodity's description in Exchange is no longer cut off. Snapping
+commodity's description in Exchange is no longer cut off. Snapping
 works as in 0.56, and edgesnap.library is still 2.28.
 
 Since 0.56, a notification on screen no longer takes room from the
@@ -274,12 +275,11 @@ It installs as a commodity that starts with the system, so the behaviour
 is simply there. Nobody has to launch anything.
 """),
     ("THIS IS A BETA", """
-Version %s is still a beta. I tried its changes under emulation: on AROS
-One x64 1.3, updating 0.62, and on AROS built in December 2026 for x86_64,
-i386 and the Raspberry Pi. 0.62 was tried on AROS One x86, piAROS 0.6 and
-AROS.games 2.0 BETA too. 0.6 was tried on a PowerMac G5 with MorphOS 3.21,
-and under emulation on AmigaOS 4.1 Final Edition Update 3 and AROS One
-1.3.
+Version %s is still a beta. I tried these builds under emulation: on AROS
+One x64 1.3, AROS One x86, piAROS 0.6 and the Raspberry Pi's AROS of
+August 2026, updating 0.62, and on AROS.games 2.0 BETA from the live CD,
+without installing. 0.6 was tried on a PowerMac G5 with MorphOS 3.21, and
+under emulation on AmigaOS 4.1 Final Edition Update 3 and AROS One 1.3.
 
 The interface below 1.0 is not frozen. If EdgeSnap covers your dock,
 misses your seam or draws something odd, please include the system,
@@ -373,15 +373,15 @@ developer reported the snap that edge resistance set off.
     ("LICENCE AND SOURCE", """
 MIT. The full text is in the LICENSE file inside the archive.
 
-Source, issues and the design notes:
-%s
+The source of this version, with the design notes:
+%s/tree/v%s
 
 %s
 %s
 
 %s
 %s
-""" % (URL, SUPPORT_TEXT, SUPPORT_URL, KOFI_TEXT, KOFI_URL)),
+""" % (URL, VERSION, SUPPORT_TEXT, SUPPORT_URL, KOFI_TEXT, KOFI_URL)),
 ]
 
 

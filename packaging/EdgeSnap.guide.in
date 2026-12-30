@@ -513,8 +513,10 @@ something odd, that is exactly the report worth having:
 
   https://github.com/kaffeine1/edgesnap/issues
 
-The same place holds the source, the design notes and what was learned
-the hard way on each system.
+The source of this version, with the design notes and what was learned
+the hard way on each system:
+
+  https://github.com/kaffeine1/edgesnap/tree/v%%TAG%%
 
 @{b}Supporting development@{ub}
 I develop EdgeSnap on my own. Support my work on Patreon.

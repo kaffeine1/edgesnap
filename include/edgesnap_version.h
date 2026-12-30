@@ -21,6 +21,6 @@
 
 #define ES_VERSION       "0.63"
 #define ES_VERSION_LABEL "0.63 beta"
-#define ES_VERSION_DATE  "23.12.2026"
+#define ES_VERSION_DATE  "30.12.2026"
 
 #endif /* EDGESNAP_VERSION_H */

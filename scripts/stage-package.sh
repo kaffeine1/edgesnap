@@ -190,7 +190,9 @@ EdgeSnap itself: Show in Exchange, the popkey, or starting EdgeSnap
 again open it, and Hide or its close gadget close it. SYS:Prefs/EdgeSnap
 is no longer needed, and the installer removes the copy an older version
 put there. Your settings are kept. The logo is now in the About window,
-not beside the buttons.
+not beside the buttons. EdgeSnapPrefs OFFSCREEN in a script becomes
+EdgeSnap OFFSCREEN. EdgeSnap 0.63 is also in contrib, the programs built
+along with AROS.
 
 Since 0.62, also for AROS only: on some recent builds of the Raspberry
 Pi's AROS (I saw it on one of 13 December 2026, and not on piAROS 0.6),
@@ -215,9 +217,7 @@ Since 0.6, the preferences window and the commodity speak Italian, German,
 French and Spanish when the system does, as set in the Locale
 preferences, and English otherwise: the installer puts one catalog per
 language into LOCALE:Catalogs, on MorphOS into MOSSYS:Locale/Catalogs.
-The preferences window also shows the
-EdgeSnap logo beside its buttons. Snapping works as in 0.56, and
-edgesnap.library is still 2.28.
+Snapping works as in 0.56, and edgesnap.library is still 2.28.
 
 Since 0.56, a notification on screen no longer takes room from the
 windows: on MorphOS a MagicBeacon notification in a corner of the top
@@ -315,10 +315,12 @@ says so.
 
 The icons are by Carlo Spadoni, who drew them for EdgeSnap.
 
-Full documentation is in EdgeSnap.guide.
+Full documentation is in EdgeSnap.guide. The source of this version:
+https://github.com/kaffeine1/edgesnap/tree/v@VERSION@
 EOF
+VERSION=$(sed -n 's/^#define ES_VERSION  *"\([^"]*\)".*/\1/p' "$ROOT/include/edgesnap_version.h")
 LIBVER=$(sed -n 's/^version  *\([0-9][0-9.]*\).*/\1/p' "$ROOT/library/aros/edgesnap.conf")
-sed "s/@LIBVER@/$LIBVER/" "$DEST/EdgeSnap.readme" > "$DEST/EdgeSnap.readme.new"
+sed "s/@LIBVER@/$LIBVER/; s/@VERSION@/$VERSION/" "$DEST/EdgeSnap.readme" > "$DEST/EdgeSnap.readme.new"
 mv "$DEST/EdgeSnap.readme.new" "$DEST/EdgeSnap.readme"
 
 cat > "$DEST/EdgeSnap.prefs" <<'EOF'
