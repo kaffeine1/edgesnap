@@ -1193,7 +1193,9 @@ static void es_gui_close(struct ESPrefsGui *gui)
  */
 static int es_gui_open(struct ESPrefsGui *gui)
 {
+#ifndef ES_PREFS_BUILTIN
     Object *logo = NULL;
+#endif
     Object *save;
     Object *use;
     Object *cancel;
@@ -1265,6 +1267,17 @@ static int es_gui_open(struct ESPrefsGui *gui)
                 (ESTagData)MUIV_Window_Height_Screen(90),
             WindowContents, VGroup,
                 Child, es_settings_pages(gui),
+#ifdef ES_PREFS_BUILTIN
+                /* No logo here, so no space above and below the buttons
+                 * either: with it the row grew as much as the pages, and
+                 * took half the window on a short screen. */
+                Child, HGroup,
+                    MUIA_Group_SameWidth, TRUE,
+                    Child, save,
+                    Child, use,
+                    Child, cancel,
+                End,
+#else
                 Child, HGroup,
                     /* without a logo the buttons take the whole row */
                     logo != NULL ? MUIA_Group_Child : TAG_IGNORE,
@@ -1280,6 +1293,7 @@ static int es_gui_open(struct ESPrefsGui *gui)
                         Child, VSpace(0),
                     End,
                 End,
+#endif
             End,
         End,
     End;
